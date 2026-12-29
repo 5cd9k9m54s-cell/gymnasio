@@ -3,1421 +3,1074 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fit3D Planner · Dashboard Anatómico 4D</title>
+  <title>Fit3D Studio · 4D Workout</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-deep: #070b12;
-      --glass: rgba(16, 22, 34, 0.62);
-      --glass-strong: rgba(13, 19, 30, 0.84);
-      --glass-border: rgba(255, 255, 255, 0.12);
-      --amber: #f97316;
-      --amber-soft: #fdba74;
+      --bg-deep: #0b0f14;
+      --accent: #FF6A3D;
+      --accent-2: #FF8C42;
+      --glass-bg: rgba(16, 22, 32, 0.68);
+      --glass-card: rgba(24, 31, 44, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.13);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
       margin: 0;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #f1f5f9;
-      background: var(--bg-deep);
       min-height: 100vh;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #f1f5f9;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 15% 12%, rgba(30, 58, 95, 0.42), transparent 45%),
+        radial-gradient(circle at 86% 18%, rgba(255, 106, 61, 0.16), transparent 42%),
+        radial-gradient(circle at 50% 88%, rgba(15, 23, 42, 0.85), transparent 60%),
+        linear-gradient(180deg, #0b0f14 0%, #0d131c 55%, #070a0f 100%);
       overflow-x: hidden;
     }
 
-    /* Atmospheric dark studio backdrop */
-    .bg-atmosphere {
+    /* Subtle perspective gym studio floor grid */
+    .studio-floor {
       position: fixed;
-      inset: 0;
-      z-index: -1;
-      background:
-        radial-gradient(circle at 18% 12%, rgba(249, 115, 22, 0.16), transparent 36%),
-        radial-gradient(circle at 82% 8%, rgba(56, 189, 248, 0.14), transparent 38%),
-        radial-gradient(circle at 50% 62%, rgba(100, 116, 139, 0.12), transparent 54%),
-        linear-gradient(180deg, #0b111d 0%, #0f172a 48%, #070b12 100%);
+      inset: auto 0 0 0;
+      height: 38vh;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 56px 56px;
+      transform: perspective(480px) rotateX(62deg);
+      transform-origin: bottom center;
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.92), transparent 85%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.92), transparent 85%);
+      pointer-events: none;
+      z-index: 0;
     }
 
-    .glass-card {
-      background: var(--glass);
-      backdrop-filter: blur(18px) saturate(135%);
-      -webkit-backdrop-filter: blur(18px) saturate(135%);
+    /* Main glassmorphism shell */
+    .glass-shell {
+      position: relative;
+      z-index: 1;
+      background: var(--glass-bg);
       border: 1px solid var(--glass-border);
-      border-radius: 22px;
-      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
-    .glass-sub {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 14px;
+    .glass-panel {
+      background: var(--glass-card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
-    .glass-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      color: #f1f5f9;
-      border-radius: 11px;
-      padding: 0.42rem 0.74rem;
-      font-size: 0.76rem;
-      font-weight: 600;
+    /* Day tabs pill bar */
+    .tab-btn {
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+    .tab-btn.active {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.26);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    .tab-btn.active .day-code {
+      background: rgba(255, 255, 255, 0.95);
+      color: #0b0f14;
+    }
+
+    /* Glowing SVG progress ring */
+    .ring-glow {
+      filter: drop-shadow(0 0 13px rgba(255, 106, 61, 0.78));
+    }
+
+    /* Studio photo layer inside center stage */
+    #studioPhotoLayer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      z-index: 1;
+    }
+
+    /* Anatomical muscle styling */
+    .muscle-part {
+      fill: url(#metalGrad);
+      stroke: rgba(12, 18, 28, 0.92);
+      stroke-width: 1.1;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: fill 0.25s ease, filter 0.25s ease, stroke 0.2s ease, opacity 0.25s ease;
+    }
+    .muscle-part:hover {
+      stroke: rgba(255, 255, 255, 0.88);
+      stroke-width: 1.7;
+    }
+    .muscle-part.active {
+      fill: url(#heatGrad);
+      filter: drop-shadow(0 0 10px rgba(255, 106, 61, 0.85));
+    }
+    .muscle-part.selected {
+      fill: url(#heatPeakGrad);
+      filter: drop-shadow(0 0 15px rgba(255, 154, 86, 0.98));
+      stroke: #ffffff;
+      stroke-width: 1.6;
     }
 
-    .glass-btn:hover {
-      border-color: rgba(249, 115, 22, 0.65);
-      background: rgba(249, 115, 22, 0.16);
-    }
-
-    .glass-btn-primary {
-      background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      color: #0b0f17;
-      font-weight: 700;
-      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.36);
-    }
-
-    .glass-btn-primary:hover { filter: brightness(1.08); }
-
-    .glass-select, .glass-input {
-      background: rgba(8, 13, 24, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #f1f5f9;
-      border-radius: 10px;
-      padding: 0.38rem 0.6rem;
-      font-size: 0.78rem;
+    /* Range sliders */
+    input[type="range"].timer-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
       outline: none;
     }
-
-    .glass-select:focus, .glass-input:focus {
-      border-color: var(--amber);
-      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.22);
-    }
-
-    /* Segmented view tabs */
-    .seg-tab {
-      padding: 0.38rem 0.85rem;
-      border-radius: 10px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #94a3b8;
+    input[type="range"].timer-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FF8C42, #FF6A3D);
+      border: 2px solid #fff;
+      box-shadow: 0 0 12px rgba(255, 106, 61, 0.85);
       cursor: pointer;
-      transition: all 0.16s ease;
-    }
-    .seg-tab:hover { color: #f8fafc; }
-    .seg-tab.active {
-      background: linear-gradient(135deg, rgba(249,115,22,0.28), rgba(234,88,12,0.18));
-      color: #fff;
-      border: 1px solid rgba(249,115,22,0.52);
-      box-shadow: 0 4px 14px rgba(249,115,22,0.24);
     }
 
-    /* THIS WEEK day pills matching reference mockup */
-    .day-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.35rem 0.78rem;
-      border-radius: 10px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: #94a3b8;
-      border: 1px solid transparent;
-      background: transparent;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      white-space: nowrap;
-    }
-    .day-pill:hover { color: #f8fafc; background: rgba(255,255,255,0.06); }
-    .day-pill .code {
-      padding: 0.1rem 0.36rem;
-      border-radius: 5px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      background: rgba(255,255,255,0.08);
-      color: #cbd5e1;
-    }
-    .day-pill.active {
-      color: #fff;
-      background: rgba(255,255,255,0.11);
-      border-color: rgba(255,255,255,0.22);
-      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
-    }
-    .day-pill.active .code {
-      background: #f97316;
-      color: #0b0f17;
-    }
-
-    .ring-glow { filter: drop-shadow(0 0 14px rgba(249, 115, 22, 0.72)); }
-
-    .heat-gradient {
-      background: linear-gradient(90deg, #475569 0%, #d97706 33%, #f97316 66%, #ef4444 100%);
-    }
-
-    .muscle-path {
-      cursor: pointer;
-      transition: fill 0.28s ease, filter 0.22s ease, stroke 0.2s ease;
-      stroke: rgba(15, 23, 42, 0.72);
-      stroke-width: 1.05;
-    }
-    .muscle-path:hover {
-      stroke: #ffffff;
-      stroke-width: 1.65;
-      filter: brightness(1.16);
-    }
-    .muscle-path.focused {
-      stroke: #fff7ed;
-      stroke-width: 2.15;
-      filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.92));
-    }
-
-    .anat-stage {
-      position: relative;
-      background:
-        radial-gradient(circle at 50% 34%, rgba(148, 163, 184, 0.16), transparent 58%),
-        linear-gradient(180deg, rgba(17, 24, 39, 0.88) 0%, rgba(9, 13, 22, 0.96) 68%, rgba(15, 23, 42, 0.94) 100%);
-    }
-    .anat-floor-grid {
-      position: absolute;
-      inset: auto 0 0 0;
-      height: 30%;
-      background-image:
-        linear-gradient(to right, rgba(148, 163, 184, 0.12) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
-      background-size: 24px 18px;
-      mask-image: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
-      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
-      pointer-events: none;
-    }
-    .muscle-heat-overlay {
-      mix-blend-mode: screen;
-      pointer-events: none;
-      transition: opacity 0.3s ease, filter 0.3s ease;
-    }
-    .fiber-line {
-      stroke: rgba(255, 255, 255, 0.18);
-      stroke-width: 0.72;
-      fill: none;
-      pointer-events: none;
-    }
-
-    .stepper {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      background: rgba(7, 11, 20, 0.76);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 9px;
-      padding: 2px 4px;
-    }
-    .stepper button {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      color: #f8fafc;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.15s ease;
-    }
-    .stepper button:hover { background: rgba(249, 115, 22, 0.42); }
-
-    .slim-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-    .slim-scroll::-webkit-scrollbar-track { background: transparent; }
-    .slim-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 999px; }
-
-    .toast {
+    /* Hover tooltip */
+    #muscleTooltip {
       position: fixed;
-      right: 18px;
-      bottom: 18px;
-      z-index: 80;
-      background: rgba(15, 23, 42, 0.96);
-      border: 1px solid rgba(249, 115, 22, 0.55);
-      color: #f8fafc;
-      padding: 10px 15px;
-      border-radius: 12px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      opacity: 0;
-      transform: translateY(10px);
       pointer-events: none;
-      transition: all 0.2s ease;
+      z-index: 70;
+      opacity: 0;
+      transform: translate(-50%, -120%);
+      transition: opacity 0.14s ease;
+      background: rgba(11, 15, 20, 0.95);
+      border: 1px solid rgba(255, 106, 61, 0.55);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Subtle custom scrollbar */
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 999px; }
   </style>
 </head>
-<body class="antialiased">
-  <div class="bg-atmosphere" aria-hidden="true"></div>
+<body class="p-3 sm:p-5 lg:p-6 flex items-center justify-center">
+  <!-- Studio perspective floor -->
+  <div class="studio-floor" aria-hidden="true"></div>
 
-  <!-- TOP HEADER: Segmented Día / Semana / Mes / Año + THIS WEEK Pills + JSON Backup -->
-  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#070b12]/80 backdrop-blur-xl">
-    <div class="mx-auto flex max-w-[1460px] flex-col gap-2.5 px-4 py-3 sm:px-6">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- Brand -->
-        <div class="flex items-center gap-3">
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-orange-400 to-orange-600 text-xs font-extrabold text-slate-950 shadow-lg shadow-orange-500/30">
-            F3D
-          </div>
-          <div>
-            <h1 class="text-sm font-extrabold tracking-tight text-white sm:text-base">Fit3D Planner</h1>
-            <p class="text-[11px] text-slate-400">Muscle Heat Map · 4D Workout</p>
-          </div>
-        </div>
+  <!-- Muscle hover tooltip -->
+  <div id="muscleTooltip" class="px-3 py-1.5 rounded-xl text-xs">
+    <div id="tooltipName" class="font-bold text-white"></div>
+    <div id="tooltipMeta" class="text-orange-300 font-medium"></div>
+  </div>
 
-        <!-- Segmented Tabs: Día / Semana / Mes / Año -->
-        <nav class="flex items-center gap-1 rounded-xl border border-white/10 bg-slate-950/65 p-1" aria-label="Vistas">
-          <button type="button" class="seg-tab active" data-view="dia">Día</button>
-          <button type="button" class="seg-tab" data-view="semana">Semana</button>
-          <button type="button" class="seg-tab" data-view="mes">Mes</button>
-          <button type="button" class="seg-tab" data-view="anio">Año</button>
-        </nav>
+  <!-- Main Glass Shell -->
+  <div class="glass-shell w-full max-w-[1380px] p-4 sm:p-6">
 
-        <!-- Week selector & JSON Backup -->
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="weekSelect" class="glass-select" aria-label="Semana">
-            <option value="1">Semana 1</option>
-            <option value="2">Semana 2</option>
-            <option value="3">Semana 3</option>
-            <option value="4">Semana 4</option>
-          </select>
-          <button id="exportJsonBtn" type="button" class="glass-btn">Exportar JSON</button>
-          <button id="importJsonBtn" type="button" class="glass-btn">Importar JSON</button>
-          <input id="importFileInput" type="file" accept=".json" class="hidden" />
-        </div>
+    <!-- 1. TOP UTILITY BAR -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-white/10">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#FF6A3D] shadow-[0_0_12px_#FF6A3D]"></span>
+        <span class="text-xs sm:text-sm font-bold tracking-wider uppercase text-white">Fit3D Studio · 4D Workout</span>
       </div>
 
-      <!-- THIS WEEK day pills bar (matching reference mockup) -->
-      <div class="slim-scroll flex items-center gap-2 overflow-x-auto rounded-2xl border border-white/10 bg-slate-950/55 px-3 py-1.5">
-        <span class="mr-1 shrink-0 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">This week</span>
-        <button type="button" class="day-pill active" data-day-pill="D1"><span class="code">D1</span> Push (Torso A)</button>
-        <button type="button" class="day-pill" data-day-pill="D2"><span class="code">D2</span> Pull (Espalda)</button>
-        <button type="button" class="day-pill" data-day-pill="D3"><span class="code">D3</span> Legs (Piernas)</button>
-        <button type="button" class="day-pill" data-day-pill="D4"><span class="code">D4</span> Upper/Arms</button>
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Month / Week selectors -->
+        <select id="monthSelect" aria-label="Mes" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900/80 border border-white/15 text-slate-200 cursor-pointer">
+          <option value="2026-12">2026-12</option>
+          <option value="2027-01">2027-01</option>
+        </select>
+        <select id="weekSelect" aria-label="Semana" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900/80 border border-white/15 text-slate-200 cursor-pointer">
+          <option value="1">Semana 1</option>
+          <option value="2">Semana 2</option>
+          <option value="3">Semana 3</option>
+          <option value="4">Semana 4</option>
+        </select>
+
+        <!-- Prominent Foto Studio controls -->
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-orange-500/10 border border-orange-400/35">
+          <label class="text-xs font-bold text-orange-300 hover:text-orange-200 cursor-pointer flex items-center gap-1">
+            <span>📷 Foto Studio</span>
+            <input id="studioPhotoInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="photoToggleBtn" type="button" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white/10 hover:bg-white/20 text-slate-200 cursor-pointer">OFF</button>
+          <input id="photoOpacitySlider" type="range" min="10" max="100" value="65" title="Opacidad de Foto Studio" class="w-16 accent-[#FF6A3D] cursor-pointer" />
+        </div>
+
+        <!-- JSON Import / Export -->
+        <button id="importBtn" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/15 border border-white/15 text-slate-200 transition cursor-pointer">
+          Importar JSON
+        </button>
+        <input id="importFile" type="file" accept=".json" class="hidden" />
+        <button id="exportBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FF6A3D] hover:bg-[#FF8C42] text-slate-950 transition cursor-pointer">
+          Exportar JSON
+        </button>
       </div>
     </div>
-  </header>
 
-  <main class="mx-auto max-w-[1460px] px-4 py-4 sm:px-6">
-    <!-- ==================== VISTA DÍA (3-Column Reference Dashboard) ==================== -->
-    <section id="view-dia" class="grid grid-cols-1 gap-4 lg:grid-cols-12">
-      <!-- LEFT COLUMN: Large Glowing Circular Progress Ring + Stacked Editable Habits -->
-      <div class="flex flex-col gap-4 lg:col-span-3">
-        <div class="glass-card flex flex-col items-center p-5 text-center">
-          <div class="relative flex h-40 w-40 items-center justify-center">
-            <svg class="h-full w-full -rotate-90" viewBox="0 0 120 120">
+    <!-- Day Tabs Pill Bar -->
+    <header class="flex flex-col items-center mb-5">
+      <div class="glass-panel inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-2 rounded-2xl max-w-full">
+        <span class="text-[11px] font-bold tracking-[0.14em] text-slate-400 uppercase px-2">THIS WEEK</span>
+        <button data-day="D1" class="tab-btn active flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 cursor-pointer">
+          <span class="day-code px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-white/10 text-slate-200">D1</span>
+          <span>Push (Torso A)</span>
+        </button>
+        <button data-day="D2" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 cursor-pointer">
+          <span class="day-code px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-white/10 text-slate-200">D2</span>
+          <span>Pull (Espalda)</span>
+        </button>
+        <button data-day="D3" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 cursor-pointer">
+          <span class="day-code px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-white/10 text-slate-200">D3</span>
+          <span>Legs (Piernas)</span>
+        </button>
+        <button data-day="D4" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-slate-300 cursor-pointer">
+          <span class="day-code px-1.5 py-0.5 rounded-md text-[11px] font-bold bg-white/10 text-slate-200">D4</span>
+          <span>Upper/Arms</span>
+        </button>
+      </div>
+      <p class="mt-2 text-[11px] sm:text-xs font-semibold tracking-[0.2em] text-slate-400 uppercase">
+        Muscle Heat Map · 4D Workout
+      </p>
+    </header>
+
+    <!-- 3-COLUMN MAIN DASHBOARD -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+      <!-- 2. LEFT PANEL: Progress Ring + Body Stats + Habits -->
+      <aside class="lg:col-span-3 glass-panel p-5 flex flex-col justify-between gap-4">
+        <!-- SVG Progress Ring -->
+        <div class="flex flex-col items-center justify-center pt-1">
+          <div class="relative w-40 h-40">
+            <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
               <defs>
                 <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#fed7aa" />
-                  <stop offset="50%" stop-color="#f97316" />
-                  <stop offset="100%" stop-color="#ea580c" />
+                  <stop offset="0%" stop-color="#FFB26B" />
+                  <stop offset="52%" stop-color="#FF6A3D" />
+                  <stop offset="100%" stop-color="#E64A19" />
                 </linearGradient>
               </defs>
-              <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="9.5" />
-              <circle id="progressRing" class="ring-glow transition-all duration-500" cx="60" cy="60" r="50" fill="none" stroke="url(#ringGrad)" stroke-width="9.5" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+              <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="10" />
+              <circle id="progressRing" class="ring-glow transition-all duration-500 ease-out"
+                      cx="60" cy="60" r="50" fill="none"
+                      stroke="url(#ringGrad)" stroke-width="10" stroke-linecap="round"
+                      stroke-dasharray="314.16" stroke-dashoffset="314.16" />
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center">
-              <span id="ringPct" class="text-4xl font-extrabold tracking-tight text-white">0%</span>
-              <span class="mt-0.5 text-[11px] font-semibold uppercase tracking-widest text-orange-300">Done</span>
+              <span id="progressPct" class="text-4xl font-extrabold tracking-tight text-white">0%</span>
+              <span class="text-xs font-medium text-slate-400 mt-0.5">Done</span>
             </div>
           </div>
-          <p id="ringHeadline" class="mt-2 text-sm font-bold text-white">D1 · Push (Torso A)</p>
-          <p id="ringSub" class="text-xs text-slate-400">0 / 0 ejercicios</p>
-          <div class="mt-2.5 flex flex-wrap justify-center gap-1.5">
-            <span id="setsBadge" class="rounded-full border border-orange-400/30 bg-orange-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-orange-200">0 series</span>
-            <span id="volBadge" class="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-slate-200">0 kg</span>
-          </div>
         </div>
 
-        <div class="glass-card flex flex-col gap-3 p-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Objetivos diarios</h2>
-            <span class="text-[11px] text-slate-400">Editables</span>
+        <!-- 2x2 Body Stats Grid -->
+        <div id="bodyStats" class="grid grid-cols-2 gap-2 text-xs"></div>
+
+        <!-- 3 Interactive Habit Cards -->
+        <div class="flex flex-col gap-2.5">
+          <!-- Water -->
+          <div id="waterCard" class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition cursor-pointer select-none" title="Clic +1 vaso">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-300 shrink-0">
+                <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14l-1.5 14.5a2 2 0 0 1-2 1.5h-7a2 2 0 0 1-2-1.5L5 4z"/><path d="M6.2 11h11.6"/></svg>
+              </div>
+              <div>
+                <div class="text-[11px] font-medium text-slate-400">Water</div>
+                <div id="waterVal" class="text-sm font-bold text-white">6/8 Glasses</div>
+              </div>
+            </div>
+            <button id="waterMinusBtn" type="button" class="w-6 h-6 rounded-md bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 cursor-pointer" title="Restar 1 vaso">−</button>
           </div>
-          <div id="habitsGrid" class="flex flex-col gap-2.5"></div>
-        </div>
-      </div>
 
-      <!-- CENTER COLUMN: Sculpted Metallic Titanium Figures + Progressive Orange Heat Map -->
-      <div class="glass-card flex flex-col justify-between p-4 lg:col-span-5">
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-bold tracking-tight text-white">Muscle Heat Map · 4D Workout</h2>
-            <p class="text-[11px] text-slate-400">Frontal &amp; Trasero · Pulsa un músculo para inspeccionarlo</p>
+          <!-- Protein -->
+          <div id="proteinCard" class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition cursor-pointer select-none" title="Clic +5g (Shift+clic -5g)">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-orange-500/15 border border-orange-400/40 flex items-center justify-center text-orange-300 shrink-0">
+                <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 2h8"/><path d="M9 2v3l-3 3v11a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V8l-3-3V2"/><path d="M6 12h12"/></svg>
+              </div>
+              <div>
+                <div class="text-[11px] font-medium text-slate-400">Protein</div>
+                <div id="proteinVal" class="text-sm font-bold text-white">145g / 165g</div>
+              </div>
+            </div>
+            <span class="text-[11px] font-semibold text-orange-300">+5g</span>
           </div>
-          <span id="topMusclePill" class="rounded-full border border-orange-400/40 bg-orange-500/15 px-3 py-1 text-xs font-bold text-orange-200">
-            Todos
-          </span>
+
+          <!-- Steps -->
+          <div id="stepsCard" class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition cursor-pointer select-none" title="Clic +250 pasos">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0">
+                <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17l3-9 4 2 3-5 6 7-3 5H4z"/><path d="M4 17h13"/></svg>
+              </div>
+              <div>
+                <div class="text-[11px] font-medium text-slate-400">Steps</div>
+                <div id="stepsVal" class="text-sm font-bold text-white">8,420</div>
+              </div>
+            </div>
+            <span class="text-[11px] font-semibold text-amber-300">+250</span>
+          </div>
         </div>
+      </aside>
 
-        <div class="anat-stage relative grid grid-cols-2 gap-3 overflow-hidden rounded-2xl border border-white/10 p-3">
-          <div class="anat-floor-grid" aria-hidden="true"></div>
+      <!-- 3. CENTER: Interactive Studio Mannequin Stage -->
+      <section class="lg:col-span-5 relative flex items-center justify-center p-3 sm:p-4 rounded-2xl overflow-hidden bg-gradient-to-b from-slate-900/45 via-slate-950/65 to-black/80 border border-white/10 min-h-[420px]">
+        <!-- User-uploaded Studio Photo Layer (persisted in localStorage) -->
+        <img id="studioPhotoLayer" alt="Foto Studio" />
 
-          <!-- FRONTAL ANATOMICAL SVG -->
-          <div class="relative z-10 flex flex-col items-center">
-            <span class="mb-1 rounded-full border border-white/10 bg-slate-950/70 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-slate-300">Frontal</span>
-            <svg id="svgFront" viewBox="0 0 220 420" class="h-auto w-full max-w-[248px] drop-shadow-[0_18px_28px_rgba(0,0,0,0.68)]" role="img" aria-label="Silueta muscular frontal">
+        <!-- Interactive Front & Back Anatomical SVGs -->
+        <div class="grid grid-cols-2 gap-3 sm:gap-5 w-full max-w-[540px] relative z-[2]">
+          <!-- FRONT -->
+          <div class="flex flex-col items-center">
+            <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400 mb-1">Front</span>
+            <svg viewBox="0 0 220 430" class="w-full h-auto max-h-[395px] drop-shadow-[0_18px_32px_rgba(0,0,0,0.75)]">
               <defs>
-                <linearGradient id="metalBase" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#1e293b" />
-                  <stop offset="28%" stop-color="#64748b" />
-                  <stop offset="52%" stop-color="#cbd5e1" />
-                  <stop offset="78%" stop-color="#475569" />
-                  <stop offset="100%" stop-color="#0f172a" />
+                <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#2c323a" />
+                  <stop offset="48%" stop-color="#727a86" />
+                  <stop offset="100%" stop-color="#252a32" />
                 </linearGradient>
-                <radialGradient id="titaniumHeadFront" cx="44%" cy="32%" r="65%">
-                  <stop offset="0%" stop-color="#e2e8f0" />
-                  <stop offset="48%" stop-color="#64748b" />
-                  <stop offset="100%" stop-color="#0f172a" />
-                </radialGradient>
-                <radialGradient id="heatPechoFront" cx="50%" cy="45%" r="62%">
-                  <stop offset="0%" stop-color="#ffedd5" stop-opacity="0.96" />
-                  <stop offset="45%" stop-color="#f97316" stop-opacity="0.9" />
-                  <stop offset="100%" stop-color="#c2410c" stop-opacity="0.16" />
-                </radialGradient>
-                <radialGradient id="heatHombroFront" cx="45%" cy="40%" r="62%">
-                  <stop offset="0%" stop-color="#fed7aa" stop-opacity="0.95" />
-                  <stop offset="55%" stop-color="#ea580c" stop-opacity="0.86" />
-                  <stop offset="100%" stop-color="#9a3412" stop-opacity="0.12" />
-                </radialGradient>
-                <linearGradient id="heatLimbGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#fb923c" stop-opacity="0.92" />
-                  <stop offset="55%" stop-color="#ea580c" stop-opacity="0.82" />
-                  <stop offset="100%" stop-color="#ef4444" stop-opacity="0.28" />
+                <linearGradient id="heatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFB26B" />
+                  <stop offset="52%" stop-color="#FF6A3D" />
+                  <stop offset="100%" stop-color="#B91C1C" />
                 </linearGradient>
-                <pattern id="striationPattern" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
-                  <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(15,23,42,0.34)" stroke-width="1.15" />
-                </pattern>
+                <linearGradient id="heatPeakGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFF0D6" />
+                  <stop offset="45%" stop-color="#FF8C42" />
+                  <stop offset="100%" stop-color="#EA580C" />
+                </linearGradient>
               </defs>
-
-              <!-- Head, neck, clavicles & pelvis -->
-              <g>
-                <ellipse cx="110" cy="30" rx="17.5" ry="22" fill="url(#titaniumHeadFront)" stroke="#0f172a" stroke-width="1.2" />
-                <path d="M97,29 Q110,25 123,29 M100,37 Q110,35 120,37 M99,43 Q110,48 121,43" fill="none" stroke="rgba(15,23,42,0.55)" stroke-width="1.1" />
-                <path d="M98,49 L122,49 L127,70 L93,70 Z" fill="url(#metalBase)" stroke="#0f172a" stroke-width="1.1" />
-                <path d="M72,72 Q92,66 109,75 M148,72 Q128,66 111,75" fill="none" stroke="#e2e8f0" stroke-opacity="0.55" stroke-width="1.4" />
-                <line x1="110" y1="75" x2="110" y2="186" stroke="rgba(15,23,42,0.65)" stroke-width="1.5" />
-                <path d="M78,182 L142,182 L134,205 L110,213 L86,205 Z" fill="url(#metalBase)" stroke="#0f172a" stroke-width="1.1" />
-              </g>
-
-              <g data-group="Espalda">
-                <path class="muscle-path" data-muscle="Espalda" d="M95,58 L71,72 L97,74 Z" />
-                <path class="muscle-path" data-muscle="Espalda" d="M125,58 L149,72 L123,74 Z" />
-                <path class="muscle-heat-overlay" data-heat-muscle="Espalda" d="M95,58 L71,72 L97,74 M125,58 L149,72 L123,74" fill="url(#heatHombroFront)" opacity="0" />
-              </g>
-
-              <g data-group="Hombro">
-                <path class="muscle-path" data-muscle="Hombro" d="M72,72 C55,75 48,92 52,113 C61,116 70,109 76,96 C79,86 77,78 72,72 Z" />
-                <path class="muscle-path" data-muscle="Hombro" d="M148,72 C165,75 172,92 168,113 C159,116 150,109 144,96 C141,86 143,78 148,72 Z" />
-                <path class="muscle-heat-overlay" data-heat-muscle="Hombro" d="M72,72 C55,75 48,92 52,113 C61,116 70,109 76,96 Z M148,72 C165,75 172,92 168,113 C159,116 150,109 144,96 Z" fill="url(#heatHombroFront)" opacity="0" />
-                <path class="fiber-line" d="M56,84 Q65,92 67,106 M63,79 Q71,88 72,100 M164,84 Q155,92 153,106 M157,79 Q149,88 148,100" />
-              </g>
-
-              <g data-group="Pecho">
-                <path class="muscle-path" data-muscle="Pecho" d="M76,74 C89,71 103,75 108,83 L108,116 C95,121 79,117 73,104 C71,94 72,82 76,74 Z" />
-                <path class="muscle-path" data-muscle="Pecho" d="M144,74 C131,71 117,75 112,83 L112,116 C125,121 141,117 147,104 C149,94 148,82 144,74 Z" />
-                <path class="muscle-heat-overlay" data-heat-muscle="Pecho" d="M76,74 C89,71 103,75 108,83 L108,116 C95,121 79,117 73,104 Z M144,74 C131,71 117,75 112,83 L112,116 C125,121 141,117 147,104 Z" fill="url(#heatPechoFront)" opacity="0" />
-                <path d="M75,78 Q94,88 107,108 M145,78 Q126,88 113,108" fill="none" stroke="url(#striationPattern)" stroke-width="7" opacity="0.55" style="pointer-events:none" />
-              </g>
-
-              <g data-group="Core">
-                <path class="muscle-path" data-muscle="Core" d="M90,119 L109,119 L109,138 L91,138 Z M111,119 L130,119 L129,138 L111,138 Z M91,141 L109,141 L109,161 L92,161 Z M111,141 L129,141 L128,161 L111,161 Z M92,164 L109,164 L109,189 L95,186 Z M111,164 L128,164 L125,186 L111,189 Z M76,109 L89,119 L91,180 L78,171 Z M144,109 L131,119 L129,180 L142,171 Z" />
-                <path class="muscle-heat-overlay" data-heat-muscle="Core" d="M90,119 L130,119 L128,186 L92,186 Z M76,109 L89,119 L91,180 L78,171 Z M144,109 L131,119 L129,180 L142,171 Z" fill="url(#heatLimbGrad)" opacity="0" />
-                <path class="fiber-line" d="M93,128 L106,128 M114,128 L127,128 M93,151 L106,151 M114,151 L127,151 M95,175 L106,175 M114,175 L125,175" />
-              </g>
-
-              <g data-group="Bíceps">
-                <path class="muscle-path" data-muscle="Bíceps" d="M51,114 C45,129 45,147 50,160 C58,163 66,156 69,142 C72,129 70,118 65,113 Z" />
-                <path class="muscle-path" data-muscle="Bíceps" d="M169,114 C175,129 175,147 170,160 C162,163 154,156 151,142 C148,129 150,118 155,113 Z" />
-                <path class="muscle-heat-overlay" data-heat-muscle="Bíceps" d="M51,114 C45,129 45,147 50,160 C58,163 66,156 69,142 Z M169,114 C175,129 175,147 170,160 C162,163 154,156 151,142 Z" fill="url(#heatLimbGrad)" opacity="0" />
-              </g>
-
-              <g data-group="Antebrazo">
-                <path class="muscle-path" data-muscle="Antebrazo" d="M48,163 C41,179 36,199 34,218 L47,221 C53,204 59,185 62,164 Z" />
-                <path class="muscle-path" data-muscle="Antebrazo" d="M172,163 C179,179 184,199 186,218 L173,221 C167,204 161,185 158,164 Z" />
-                <path class="muscle-heat-overlay" data-heat-muscle="Antebrazo" d="M48,163 C41,179 36,199 34,218 L47,221 Z M172,163 C179,179 184,199 186,218 L173,221 Z" fill="url(#heatLimbGrad)" opacity="0" />
-                <path d="M34,220 L28,236 L34,242 L44,236 L47,221 Z M186,220 L192,236 L186,242 L176,236 L173,221 Z" fill="url(#metalBase)" stroke="#0f172a" stroke-width="0.9" />
-              </g>
-
-              <g data-group="Cuádriceps">
-                <path class="muscle-path" data-muscle="Cuádriceps" d="M77,192 C69,213 66,247 73,281 C82,290 95,288 102,276 C106,251 106,218 104,196 Z" />
-                <path class="muscle-path" data-muscle="Cuádriceps" d="M143,192 C151,213 154,247 147,281 C138,290 125,288 118,276 C114,251 114,218 116,196 Z" />
-                <path class="muscle-heat-overlay" data-heat-muscle="Cuádriceps" d="M77,192 C69,213 66,247 73,281 C82,290 95,288 102,276 Z M143,192 C151,213 154,247 147,281 C138,290 125,288 118,276 Z" fill="url(#heatLimbGrad)" opacity="0" />
-                <path class="fiber-line" d="M84,204 Q81,240 86,275 M96,204 Q94,239 97,271 M136,204 Q139,240 134,275 M124,204 Q126,239 123,271" />
-                <ellipse cx="87" cy="291" rx="11" ry="9" fill="url(#metalBase)" stroke="#0f172a" stroke-width="1" />
-                <ellipse cx="133" cy="291" rx="11" ry="9" fill="url(#metalBase)" stroke="#0f172a" stroke-width="1" />
-              </g>
-
-              <g data-group="Gemelo">
-                <path class="muscle-path" data-muscle="Gemelo" d="M75,302 C69,324 71,354 79,381 L94,381 C99,356 101,326 97,302 Z" />
-                <path class="muscle-path" data-muscle="Gemelo" d="M145,302 C151,324 149,354 141,381 L126,381 C121,356 119,326 123,302 Z" />
-                <path class="muscle-heat-overlay" data-heat-muscle="Gemelo" d="M75,302 C69,324 71,354 79,381 L94,381 Z M145,302 C151,324 149,354 141,381 L126,381 Z" fill="url(#heatLimbGrad)" opacity="0" />
-                <path d="M77,383 L69,398 L93,398 L95,383 Z M143,383 L151,398 L127,398 L125,383 Z" fill="url(#metalBase)" stroke="#0f172a" stroke-width="1" />
-              </g>
+              <ellipse cx="110" cy="34" rx="19" ry="24" fill="url(#metalGrad)" stroke="#0f172a" stroke-width="1.2"/>
+              <path d="M98,55 L122,55 L126,74 L94,74 Z" fill="url(#metalGrad)" stroke="#0f172a" stroke-width="1.1"/>
+              <path class="muscle-part" data-muscle="Hombro" d="M92,66 L72,76 L58,86 Q50,98 55,112 L72,108 L78,86 Z"/>
+              <path class="muscle-part" data-muscle="Hombro" d="M128,66 L148,76 L162,86 Q170,98 165,112 L148,108 L142,86 Z"/>
+              <path class="muscle-part" data-muscle="Pecho" d="M78,78 Q94,72 108,82 L108,118 Q88,122 74,108 Q72,94 78,78 Z"/>
+              <path class="muscle-part" data-muscle="Pecho" d="M142,78 Q126,72 112,82 L112,118 Q132,122 146,108 Q148,94 142,78 Z"/>
+              <path class="muscle-part" data-muscle="Bíceps" d="M55,112 Q45,132 48,154 Q57,160 66,152 Q72,130 70,110 Z"/>
+              <path class="muscle-part" data-muscle="Bíceps" d="M165,112 Q175,132 172,154 Q163,160 154,152 Q148,130 150,110 Z"/>
+              <path class="muscle-part" data-muscle="Antebrazo" d="M48,158 Q36,184 36,214 L50,216 Q58,188 64,158 Z"/>
+              <path class="muscle-part" data-muscle="Antebrazo" d="M172,158 Q184,184 184,214 L170,216 Q162,188 156,158 Z"/>
+              <path class="muscle-part" data-muscle="Core" d="M84,122 L108,122 L108,144 L86,144 Z"/>
+              <path class="muscle-part" data-muscle="Core" d="M112,122 L136,122 L134,144 L112,144 Z"/>
+              <path class="muscle-part" data-muscle="Core" d="M86,147 L108,147 L108,169 L88,169 Z"/>
+              <path class="muscle-part" data-muscle="Core" d="M112,147 L134,147 L132,169 L112,169 Z"/>
+              <path class="muscle-part" data-muscle="Core" d="M89,172 L108,172 L108,198 L95,196 Z"/>
+              <path class="muscle-part" data-muscle="Core" d="M112,172 L131,172 L125,196 L112,198 Z"/>
+              <path class="muscle-part" data-muscle="Cuádriceps" d="M74,192 Q66,242 74,296 Q88,308 104,294 L106,222 Z"/>
+              <path class="muscle-part" data-muscle="Cuádriceps" d="M146,192 Q154,242 146,296 Q132,308 116,294 L114,222 Z"/>
+              <path class="muscle-part" data-muscle="Gemelo" d="M77,318 Q69,356 79,394 L95,394 Q102,356 97,318 Z"/>
+              <path class="muscle-part" data-muscle="Gemelo" d="M143,318 Q151,356 141,394 L125,394 Q118,356 123,318 Z"/>
             </svg>
           </div>
-
-          <!-- POSTERIOR ANATOMICAL SVG -->
-          <div class="relative z-10 flex flex-col items-center">
-            <span class="mb-1 rounded-full border border-white/10 bg-slate-950/70 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest text-slate-300">Trasero</span>
-            <svg id="svgBack" viewBox="0 0 220 420" class="h-auto w-full max-w-[248px] drop-shadow-[0_18px_28px_rgba(0,0,0,0.68)]" role="img" aria-label="Silueta muscular trasera">
-              <ellipse cx="110" cy="30" rx="17.5" ry="22" fill="url(#titaniumHeadFront)" stroke="#0f172a" stroke-width="1.2" />
-              <path d="M98,49 L122,49 L126,66 L94,66 Z" fill="url(#metalBase)" stroke="#0f172a" stroke-width="1.1" />
-              <line x1="110" y1="52" x2="110" y2="192" stroke="rgba(15,23,42,0.72)" stroke-width="1.6" />
-
-              <g data-group="Espalda">
-                <path class="muscle-path" data-muscle="Espalda" d="M94,61 L126,61 L148,76 L110,128 L72,76 Z" />
-                <path class="muscle-path" data-muscle="Espalda" d="M72,79 L108,129 L108,167 L82,155 Z" />
-                <path class="muscle-path" data-muscle="Espalda" d="M148,79 L112,129 L112,167 L138,155 Z" />
-                <path class="muscle-heat-overlay" data-heat-muscle="Espalda" d="M94,61 L126,61 L148,76 L110,128 L72,76 Z M72,79 L108,129 L108,167 L82,155 Z M148,79 L112,129 L112,167 L138,155 Z" fill="url(#heatPechoFront)" opacity="0" />
-                <path class="fiber-line" d="M84,96 L107,118 M136,96 L113,118 M84,126 L107,145 M136,126 L113,145" />
-              </g>
-
-              <g data-group="Hombro">
-                <path class="muscle-path" data-muscle="Hombro" d="M72,72 C55,75 48,91 52,111 C61,114 70,108 76,96 C79,86 77,78 72,72 Z" />
-                <path class="muscle-path" data-muscle="Hombro" d="M148,72 C165,75 172,91 168,111 C159,114 150,108 144,96 C141,86 143,78 148,72 Z" />
-                <path class="muscle-heat-overlay" data-heat-muscle="Hombro" d="M72,72 C55,75 48,91 52,111 C61,114 70,108 76,96 Z M148,72 C165,75 172,91 168,111 C159,114 150,108 144,96 Z" fill="url(#heatHombroFront)" opacity="0" />
-              </g>
-
-              <g data-group="Tríceps">
-                <path class="muscle-path" data-muscle="Tríceps" d="M51,114 C45,128 45,147 50,161 C58,164 66,157 69,143 C72,129 70,118 65,113 Z" />
-                <path class="muscle-path" data-muscle="Tríceps" d="M169,114 C175,128 175,147 170,161 C162,164 154,157 151,143 C148,129 150,118 155,113 Z" />
-                <path class="muscle-heat-overlay" data-heat-muscle="Tríceps" d="M51,114 C45,128 45,147 50,161 C58,164 66,157 69,143 Z M169,114 C175,128 175,147 170,161 C162,164 154,157 151,143 Z" fill="url(#heatLimbGrad)" opacity="0" />
-              </g>
-
-              <g data-group="Antebrazo">
-                <path class="muscle-path" data-muscle="Antebrazo" d="M48,163 C41,179 36,199 34,218 L47,221 C53,204 59,185 62,164 Z" />
-                <path class="muscle-path" data-muscle="Antebrazo" d="M172,163 C179,179 184,199 186,218 L173,221 C167,204 161,185 158,164 Z" />
-                <path class="muscle-heat-overlay" data-heat-muscle="Antebrazo" d="M48,163 C41,179 36,199 34,218 L47,221 Z M172,163 C179,179 184,199 186,218 L173,221 Z" fill="url(#heatLimbGrad)" opacity="0" />
-                <path d="M34,220 L28,236 L34,242 L44,236 L47,221 Z M186,220 L192,236 L186,242 L176,236 L173,221 Z" fill="url(#metalBase)" stroke="#0f172a" stroke-width="0.9" />
-              </g>
-
-              <g data-group="Glúteo">
-                <path class="muscle-path" data-muscle="Glúteo" d="M77,158 C69,175 71,201 84,211 C95,215 107,209 109,195 L109,166 Z" />
-                <path class="muscle-path" data-muscle="Glúteo" d="M143,158 C151,175 149,201 136,211 C125,215 113,209 111,195 L111,166 Z" />
-                <path class="muscle-heat-overlay" data-heat-muscle="Glúteo" d="M77,158 C69,175 71,201 84,211 C95,215 107,209 109,195 L109,166 Z M143,158 C151,175 149,201 136,211 C125,215 113,209 111,195 L111,166 Z" fill="url(#heatLimbGrad)" opacity="0" />
-              </g>
-
-              <g data-group="Femoral">
-                <path class="muscle-path" data-muscle="Femoral" d="M75,210 C69,233 69,261 76,286 L102,286 C106,258 106,231 103,210 Z" />
-                <path class="muscle-path" data-muscle="Femoral" d="M145,210 C151,233 151,261 144,286 L118,286 C114,258 114,231 117,210 Z" />
-                <path class="muscle-heat-overlay" data-heat-muscle="Femoral" d="M75,210 C69,233 69,261 76,286 L102,286 Z M145,210 C151,233 151,261 144,286 L118,286 Z" fill="url(#heatLimbGrad)" opacity="0" />
-                <path class="fiber-line" d="M88,219 L86,280 M132,219 L134,280" />
-              </g>
-
-              <g data-group="Gemelo">
-                <path class="muscle-path" data-muscle="Gemelo" d="M75,296 C68,318 70,350 79,381 L94,381 C100,352 102,320 97,296 Z" />
-                <path class="muscle-path" data-muscle="Gemelo" d="M145,296 C152,318 150,350 141,381 L126,381 C120,352 118,320 123,296 Z" />
-                <path class="muscle-heat-overlay" data-heat-muscle="Gemelo" d="M75,296 C68,318 70,350 79,381 L94,381 Z M145,296 C152,318 150,350 141,381 L126,381 Z" fill="url(#heatLimbGrad)" opacity="0" />
-                <path d="M77,383 L71,398 L93,398 L95,383 Z M143,383 L149,398 L127,398 L125,383 Z" fill="url(#metalBase)" stroke="#0f172a" stroke-width="1" />
-              </g>
+          <!-- BACK -->
+          <div class="flex flex-col items-center">
+            <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-400 mb-1">Back</span>
+            <svg viewBox="0 0 220 430" class="w-full h-auto max-h-[395px] drop-shadow-[0_18px_32px_rgba(0,0,0,0.75)]">
+              <ellipse cx="110" cy="34" rx="19" ry="24" fill="url(#metalGrad)" stroke="#0f172a" stroke-width="1.2"/>
+              <path d="M98,55 L122,55 L126,72 L94,72 Z" fill="url(#metalGrad)" stroke="#0f172a" stroke-width="1.1"/>
+              <path class="muscle-part" data-muscle="Hombro" d="M90,68 L64,78 Q50,92 54,112 L74,108 L82,86 Z"/>
+              <path class="muscle-part" data-muscle="Hombro" d="M130,68 L156,78 Q170,92 166,112 L146,108 L138,86 Z"/>
+              <path class="muscle-part" data-muscle="Espalda" d="M94,64 L126,64 L142,84 L110,126 L78,84 Z"/>
+              <path class="muscle-part" data-muscle="Espalda" d="M74,98 L108,128 L108,176 L84,162 Z"/>
+              <path class="muscle-part" data-muscle="Espalda" d="M146,98 L112,128 L112,176 L136,162 Z"/>
+              <path class="muscle-part" data-muscle="Tríceps" d="M54,112 Q44,132 48,156 Q58,162 67,152 Q72,130 70,110 Z"/>
+              <path class="muscle-part" data-muscle="Tríceps" d="M166,112 Q176,132 172,156 Q162,162 153,152 Q148,130 150,110 Z"/>
+              <path class="muscle-part" data-muscle="Antebrazo" d="M48,158 Q36,184 36,214 L50,216 Q58,188 64,158 Z"/>
+              <path class="muscle-part" data-muscle="Antebrazo" d="M172,158 Q184,184 184,214 L170,216 Q162,188 156,158 Z"/>
+              <path class="muscle-part" data-muscle="Core" d="M88,166 L110,178 L132,166 L128,188 L92,188 Z"/>
+              <path class="muscle-part" data-muscle="Glúteo" d="M76,186 Q108,184 108,210 Q108,236 86,232 Q72,220 76,186 Z"/>
+              <path class="muscle-part" data-muscle="Glúteo" d="M144,186 Q112,184 112,210 Q112,236 134,232 Q148,220 144,186 Z"/>
+              <path class="muscle-part" data-muscle="Femoral" d="M76,230 Q68,266 76,302 L102,302 Q108,266 105,232 Z"/>
+              <path class="muscle-part" data-muscle="Femoral" d="M144,230 Q152,266 144,302 L118,302 Q112,266 115,232 Z"/>
+              <path class="muscle-part" data-muscle="Gemelo" d="M76,314 Q68,354 78,394 L95,394 Q103,354 97,314 Z"/>
+              <path class="muscle-part" data-muscle="Gemelo" d="M144,314 Q152,354 142,394 L125,394 Q117,354 123,314 Z"/>
             </svg>
           </div>
         </div>
+      </section>
 
-        <!-- Bottom Muscle Load Volume Bar -->
-        <div class="glass-sub mt-3 px-3.5 py-2.5">
-          <div class="mb-1.5 flex items-center justify-between text-[11px] font-semibold">
-            <span class="text-slate-300">Muscle Load Volume</span>
-            <span id="muscleLoadPct" class="text-orange-300">0%</span>
-          </div>
-          <div class="heat-gradient h-2 w-full rounded-full"></div>
-          <div class="mt-1 flex justify-between text-[10px] font-semibold text-slate-400">
-            <span>0%</span>
-            <span>50%</span>
-            <span class="text-orange-300">100%+</span>
-          </div>
+      <!-- 4. RIGHT PANEL: Dynamic Exercise List -->
+      <aside class="lg:col-span-4 glass-panel p-5 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+          <h2 id="dayHeading" class="text-base sm:text-lg font-bold text-white tracking-tight">Push Day · 0 sets left</h2>
+          <button id="clearFilterBadge" type="button" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/20 border border-orange-400/40 text-orange-200 hover:bg-orange-500/35 cursor-pointer">
+            ✕ Limpiar filtro
+          </button>
         </div>
+        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-400 py-2.5">
+          <span>Exercise</span>
+          <button id="planTomorrowBtn" type="button" class="text-orange-300 hover:text-orange-200 underline underline-offset-4 cursor-pointer">
+            Plan tomorrow
+          </button>
+        </div>
+        <div id="exerciseList" class="custom-scroll flex flex-col gap-2.5 overflow-y-auto max-h-[365px] pr-1"></div>
+      </aside>
+    </main>
 
-        <!-- Inspector Tooltip -->
-        <div id="muscleInspector" class="glass-sub mt-2.5 px-3.5 py-2 text-xs text-slate-200">
-          Pulsa cualquier músculo en las siluetas para ver sus series, volumen y filtrar la sesión.
+    <!-- 5. BOTTOM BAR: Rest Timer + Muscle Load Volume -->
+    <footer class="grid grid-cols-1 md:grid-cols-12 gap-4 mt-5">
+      <div class="md:col-span-5 glass-panel px-4 py-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-4">
+        <div class="flex-1 min-w-[160px]">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-300">Rest Timer</span>
+            <div class="flex items-center gap-1">
+              <button data-preset="60" class="preset-btn text-[10px] px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-slate-400 cursor-pointer">60s</button>
+              <button data-preset="90" class="preset-btn text-[10px] px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 cursor-pointer">90s</button>
+              <button data-preset="120" class="preset-btn text-[10px] px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/15 text-slate-400 cursor-pointer">120s</button>
+            </div>
+          </div>
+          <input id="timerSlider" type="range" min="60" max="120" step="1" value="74" class="timer-slider" />
+          <div class="flex justify-between text-[10px] text-slate-500 mt-1"><span>60s</span><span>90s</span><span>120s</span></div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <div id="timerDisplay" class="text-2xl font-extrabold tabular-nums text-white tracking-tight min-w-[68px] text-right">01:14</div>
+          <div class="flex flex-col gap-1">
+            <button id="timerToggleBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#FF6A3D] hover:bg-[#FF8C42] text-slate-950 cursor-pointer">Start</button>
+            <button id="timerResetBtn" type="button" class="px-2.5 py-0.5 rounded-lg text-[10px] font-medium bg-white/10 hover:bg-white/20 text-slate-200 cursor-pointer">Reset</button>
+          </div>
         </div>
       </div>
 
-      <!-- RIGHT COLUMN: Workout Checklist Panel (NO rest timer) -->
-      <div class="glass-card flex flex-col p-4 lg:col-span-4">
-        <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h2 id="sessionTitle" class="text-sm font-bold text-white">Push Day · 0 ejercicios pendientes</h2>
-            <p class="text-[11px] text-slate-400">Mancuernas reales (1–10 kg / 7.5–50 kg)</p>
-          </div>
-          <button id="completeAllBtn" type="button" class="glass-btn glass-btn-primary text-xs">Todo hecho</button>
+      <div class="hidden md:block md:col-span-2"></div>
+
+      <div class="md:col-span-5 glass-panel px-4 py-3.5 flex flex-col justify-center">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-slate-300">Muscle Load Volume</span>
+          <span id="volumePctLabel" class="text-xs font-bold text-orange-300">0%</span>
         </div>
-
-        <!-- Day-level quick actions -->
-        <div class="mb-3 flex flex-wrap gap-2">
-          <button id="copyPrevDayBtn" type="button" class="glass-btn flex-1 text-center text-[11px]">Copiar sem. anterior</button>
-          <button id="resetDayBtn" type="button" class="glass-btn flex-1 border-red-400/25 bg-red-500/10 text-center text-[11px] text-red-200">Restablecer día</button>
+        <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+          <div id="volumeBar" class="h-full rounded-full transition-all duration-500"
+               style="width:0%; background: linear-gradient(90deg, #7C2D12 0%, #EA580C 50%, #FF6A3D 80%, #FDBA74 100%); box-shadow: 0 0 14px rgba(255,106,61,0.65);"></div>
         </div>
-
-        <div id="exerciseList" class="slim-scroll flex max-h-[430px] flex-col gap-2.5 overflow-y-auto pr-1"></div>
-
-        <!-- Quick Add Exercise Form -->
-        <form id="quickAddForm" class="glass-sub mt-3 grid grid-cols-12 gap-2 p-2.5">
-          <select id="quickMuscle" class="glass-select col-span-5"></select>
-          <input id="quickName" type="text" list="libDatalist" placeholder="Añadir ejercicio..." class="glass-input col-span-7" required />
-          <datalist id="libDatalist"></datalist>
-          <input id="quickSets" type="number" min="1" value="3" placeholder="Ser" class="glass-input col-span-3" />
-          <input id="quickReps" type="number" min="1" value="10" placeholder="Reps" class="glass-input col-span-3" />
-          <input id="quickWeight" type="number" step="0.5" value="20" placeholder="kg" class="glass-input col-span-3" />
-          <button type="submit" class="glass-btn glass-btn-primary col-span-3 !px-2">+ Añadir</button>
-        </form>
+        <div class="flex justify-between text-[10px] text-slate-500 mt-1.5"><span>0%</span><span>50%</span><span>100%+</span></div>
       </div>
-    </section>
+    </footer>
+  </div>
 
-    <!-- ==================== VISTA SEMANA ==================== -->
-    <section id="view-semana" class="hidden flex-col gap-4">
-      <div class="glass-card flex flex-wrap items-center justify-between gap-3 p-4">
+  <!-- Plan Tomorrow Modal -->
+  <div id="planModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass-shell w-full max-w-md p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-white">Plan tomorrow · Añadir ejercicio</h3>
+        <button id="closeModalBtn" type="button" class="text-slate-400 hover:text-white text-lg cursor-pointer">✕</button>
+      </div>
+      <form id="addExerciseForm" class="flex flex-col gap-3">
         <div>
-          <h2 id="weekViewTitle" class="text-base font-extrabold text-white">Semana 1 · Planificación 4D</h2>
-          <p class="text-xs text-slate-400">Arrastra ejercicios entre D1, D2, D3 y D4 para reorganizar tu semana</p>
+          <label class="text-xs text-slate-400 block mb-1">Día destino</label>
+          <select id="modalDaySelect" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-sm text-white">
+            <option value="D1">D1 · Push (Torso A)</option>
+            <option value="D2">D2 · Pull (Espalda)</option>
+            <option value="D3">D3 · Legs (Piernas)</option>
+            <option value="D4">D4 · Upper/Arms</option>
+          </select>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button id="copyPrevWeekBtn" type="button" class="glass-btn">Copiar semana anterior</button>
-          <button id="resetWeekBtn" type="button" class="glass-btn border-red-400/30 bg-red-500/10 text-red-200">Restablecer plantilla</button>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Grupo muscular</label>
+          <select id="modalMuscleSelect" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-sm text-white">
+            <option>Pecho</option><option>Hombro</option><option>Tríceps</option>
+            <option>Espalda</option><option>Bíceps</option><option>Antebrazo</option>
+            <option>Core</option><option>Cuádriceps</option><option>Femoral</option>
+            <option>Glúteo</option><option>Gemelo</option>
+          </select>
         </div>
-      </div>
-
-      <div id="weekColumnsGrid" class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4"></div>
-
-      <div class="glass-card p-4">
-        <h3 class="mb-2 text-xs font-bold uppercase tracking-wider text-orange-300">Añadir ejercicio personalizado a la biblioteca</h3>
-        <form id="customLibForm" class="flex flex-wrap items-center gap-2">
-          <select id="libMuscleSelect" class="glass-select"></select>
-          <input id="libExerciseInput" type="text" placeholder="Ej: Press inclinado en máquina..." class="glass-input min-w-[240px] flex-1" required />
-          <button type="submit" class="glass-btn glass-btn-primary">Guardar en biblioteca</button>
-        </form>
-      </div>
-    </section>
-
-    <!-- ==================== VISTA MES ==================== -->
-    <section id="view-mes" class="hidden flex-col gap-4">
-      <div class="glass-card flex flex-wrap items-center justify-between gap-3 p-4">
-        <div class="flex items-center gap-3">
-          <button id="prevMonthBtn" type="button" class="glass-btn">◀</button>
-          <h2 id="monthViewTitle" class="text-base font-extrabold text-white">Diciembre 2026</h2>
-          <button id="nextMonthBtn" type="button" class="glass-btn">▶</button>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Nombre del ejercicio</label>
+          <input id="modalNameInput" type="text" required placeholder="Ej: Aperturas en polea" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-sm text-white" />
         </div>
-        <p class="text-xs text-slate-400">Pulsa un día del calendario para abrir su sesión</p>
-      </div>
-
-      <div id="monthSummaryCards" class="grid grid-cols-2 gap-3 lg:grid-cols-4"></div>
-
-      <div class="glass-card p-4">
-        <div class="mb-2 grid grid-cols-7 gap-2 text-center text-[11px] font-bold uppercase text-slate-400">
-          <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+        <div class="grid grid-cols-3 gap-2">
+          <div><label class="text-xs text-slate-400 block mb-1">Series</label><input id="modalSetsInput" type="number" min="1" value="3" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-sm text-white" /></div>
+          <div><label class="text-xs text-slate-400 block mb-1">Reps</label><input id="modalRepsInput" type="number" min="1" value="10" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-sm text-white" /></div>
+          <div><label class="text-xs text-slate-400 block mb-1">Peso (kg)</label><input id="modalWeightInput" type="number" step="0.5" value="20" class="w-full rounded-xl bg-slate-900/90 border border-white/15 px-3 py-2 text-sm text-white" /></div>
         </div>
-        <div id="monthCalendarGrid" class="grid grid-cols-7 gap-2"></div>
-      </div>
-    </section>
-
-    <!-- ==================== VISTA AÑO ==================== -->
-    <section id="view-anio" class="hidden flex-col gap-4">
-      <div id="yearTotalsGrid" class="grid grid-cols-2 gap-3 lg:grid-cols-4"></div>
-
-      <div class="glass-card p-4">
-        <div class="mb-3 flex items-center justify-between">
-          <h2 class="text-sm font-bold text-white">Mapa de actividad anual · 2026</h2>
-          <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
-            <span>Menos</span>
-            <span class="h-3 w-3 rounded bg-white/5"></span>
-            <span class="h-3 w-3 rounded bg-orange-900/80"></span>
-            <span class="h-3 w-3 rounded bg-orange-600"></span>
-            <span class="h-3 w-3 rounded bg-orange-400"></span>
-            <span>Más</span>
-          </div>
+        <div class="flex justify-end gap-2 mt-2">
+          <button type="button" id="cancelModalBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 text-slate-200 cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#FF6A3D] hover:bg-[#FF8C42] text-slate-950 cursor-pointer">Guardar</button>
         </div>
-        <div id="yearHeatmap" class="slim-scroll overflow-x-auto pb-2"></div>
-      </div>
+      </form>
+    </div>
+  </div>
 
-      <div class="glass-card p-4">
-        <h2 class="mb-4 text-sm font-bold text-white">Entrenos completados por mes (2026)</h2>
-        <div id="yearBarChart" class="grid h-44 grid-cols-12 items-end gap-2 pt-4"></div>
-      </div>
-    </section>
-  </main>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- Toast notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900/95 border border-[#FF6A3D]/60 text-white shadow-xl opacity-0 pointer-events-none transition-all duration-200"></div>
 
   <script>
-    // =========================================================================
-    // 1. REAL DUMBBELL RACK & PRELOADED 4D ROUTINE DATA
-    // =========================================================================
-    const DUMBBELL_LADDER = [
-      1, 2, 3, 4, 5, 6, 7, 7.5, 8, 9, 10,
-      12.5, 15, 17.5, 20, 22.5, 25, 27.5, 30, 32.5, 35, 37.5, 40, 42.5, 45, 47.5, 50
-    ];
+    const STORAGE_KEY = "fit3d_studio_app_v4";
+    const PHOTO_KEY = "fit3d_studio_photo_v4";
 
-    const DAY_LABELS = {
-      D1: "D1 · Push (Torso A)",
-      D2: "D2 · Pull (Espalda)",
-      D3: "D3 · Legs (Piernas)",
-      D4: "D4 · Upper/Arms"
-    };
-
-    const MONTH_NAMES = [
-      "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-      "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
-    ];
-
-    const BASE_DATA = {
-      exercises: {
-        "Pecho": ["Press plano con mancuerna", "Press inclinado con mancuernas", "Aperturas con mancuernas", "Press de banca", "Press plano en maquina", "Aperturas en polea", "Press banca en multipower", "Aperturas en máquina (Peck Deck)", "Fondos en paralelas para pecho", "Cruce de poleas"],
-        "Hombro": ["Press militar con mancuernas", "Elevaciones laterales con mancuernas", "Elevaciones laterales en polea", "Face pull en polea", "Press militar en maquina", "Pájaros posteriores en máquina"],
-        "Tríceps": ["Extensión tras nuca con mancuerna", "Press frances", "Press francés con barra Z", "Polea cuerda", "Polea a una mano", "Extensión de tríceps en polea con cuerda", "Fondos en máquina"],
-        "Espalda": ["Jalon al pecho peso libre", "Jalon al pecho a una mano peso libre", "Remo unilateral con mancuerna", "Jalon al pecho", "Jalón al pecho agarre neutro", "Remo Gironda en polea baja", "Remo en máquina con apoyo al pecho", "Pull over", "Dominadas pronas o asistidas"],
-        "Bíceps": ["Curl con barra Z", "Barra Z braquial", "Banco scott maquina", "Barra Z superserie braquial/curl", "Curl alterno con mancuernas", "Curl martillo con mancuernas", "Curl en polea baja"],
-        "Cuádriceps": ["Prensa inclinada 45°", "Extensiones de cuádriceps", "Sentadilla libre", "Zancadas", "Sentadilla en multipower", "Sentadilla Jaca (Hack Squat)", "Zancadas búlgaras con mancuernas"],
-        "Femoral": ["Curl femoral sentado", "Curl femoral tumbado", "Peso Muerto Rumano con mancuernas", "Peso Muerto Rumano con barra", "Buenos días en multipower", "Prensa"],
-        "Glúteo": ["Hip Thrust con barra", "Hip Thrust en máquina", "Abducciones en máquina", "Adducion", "Patada de glúteo en polea", "Puente de glúteo con mancuerna"],
-        "Gemelo": ["Gemelo en prensa", "Elevación de talones de pie", "Elevación de talones sentado"],
-        "Antebrazo": ["Polea", "Curl de muñeca con barra", "Curl de muñeca inverso con barra", "Paseo del granjero (Farmer's walk)", "Suspensión en barra (Dead hang)"],
-        "Core": ["Plancha abdominal", "Plancha lateral", "Crunch en polea alta", "Elevaciones de piernas colgado", "Dead bug", "Rueda abdominal (Ab wheel)", "Extension lumbar", "Ab crunch maquina"],
+    const EMBEDDED_BACKUP = {
+      "exercises": {
+        "Glúteo": ["Hip Thrust con barra", "Hip Thrust en máquina", "Patada de glúteo en polea", "Abducciones en máquina", "Puente de glúteo con mancuerna", "Pull-through en polea", "Adducion"],
+        "Femoral": ["Peso Muerto Rumano con mancuernas", "Peso Muerto Rumano con barra", "Curl femoral tumbado", "Curl femoral sentado", "Buenos días en multipower", "Prensa"],
+        "Cuádriceps": ["Sentadilla en multipower", "Sentadilla libre", "Prensa inclinada 45°", "Zancadas búlgaras con mancuernas", "Extensiones de cuádriceps", "Sentadilla Jaca (Hack Squat)", "Bulgaras", "Zancadas", "Prensa maquina"],
+        "Gemelo": ["Elevación de talones de pie", "Elevación de talones sentado", "Gemelo en prensa"],
+        "Pecho": ["Press inclinado con mancuernas", "Press banca en multipower", "Aperturas en máquina (Peck Deck)", "Press banca plano con barra", "Fondos en paralelas para pecho", "Cruce de poleas", "Press de banca", "Aperturas con mancuernas", "Press plano con mancuerna", "Press plano en maquina", "Aperturas en polea"],
+        "Hombro": ["Press militar con mancuernas", "Elevaciones laterales con mancuernas", "Elevaciones laterales en polea", "Pájaros posteriores en máquina", "Face pull en polea", "Press militar en maquina"],
+        "Tríceps": ["Extensión de tríceps en polea con cuerda", "Extensión tras nuca con mancuerna", "Press francés con barra Z", "Fondos en máquina", "Press frances", "Polea a una mano", "Polea barra recta", "Polea barra V", "Polea cuerda"],
+        "Espalda": ["Jalón al pecho agarre ancho", "Jalón al pecho agarre neutro", "Remo Gironda en polea baja", "Remo unilateral con mancuerna", "Dominadas pronas o asistidas", "Remo con barra inclinado", "Remo en máquina con apoyo al pecho", "Jalon al pecho", "Jalon al pecho agarre estrecho", "Jalon al pecho peso libre", "Jalon al pecho a una mano peso libre", "Pull over", "Face pull"],
+        "Bíceps": ["Curl alterno con mancuernas", "Curl martillo con mancuernas", "Curl con barra Z", "Curl inclinado con mancuernas", "Curl en polea baja", "Barra Z braquial", "Banco scott maquina", "Barra Z superserie braquial/curl", "Banco scoot"],
+        "Antebrazo": ["Curl de muñeca con barra", "Curl de muñeca inverso con barra", "Curl martillo cruzado / pinza", "Paseo del granjero (Farmer's walk)", "Suspensión en barra (Dead hang)", "Polea"],
+        "Core": ["Plancha abdominal", "Plancha lateral", "Crunch en polea alta", "Elevaciones de piernas colgado", "Dead bug", "Rueda abdominal (Ab wheel)", "Elevaciones de piernas colgada", "Crunch", "Extension lumbar", "Ab crunch maquina"],
         "Cardio": ["Cinta inclinada (caminar rápido)", "Correr / Cinta", "Bicicleta estática / Spinning", "Elíptica", "Remo ergómetro", "Escaladora (Stairmaster)", "Comba"]
       },
-      goals: { water: 8, protein: 165, steps: 9000, sleep: 7.5 },
-      habits: { water: 6, protein: 145, steps: 8420, sleep: 7.5 },
-      weeks: {
-        "1": {
-          D1: [
-            { muscle: "Pecho", exercise: "Press plano con mancuerna", sets: 3, reps: 8, weight: 32.5, done: true },
-            { muscle: "Pecho", exercise: "Press inclinado con mancuernas", sets: 3, reps: 8, weight: 25, done: true },
-            { muscle: "Pecho", exercise: "Aperturas con mancuernas", sets: 3, reps: 12, weight: 17.5, done: true },
-            { muscle: "Hombro", exercise: "Press militar con mancuernas", sets: 3, reps: 8, weight: 20, done: true },
-            { muscle: "Hombro", exercise: "Elevaciones laterales con mancuernas", sets: 3, reps: 10, weight: 12.5, done: true },
-            { muscle: "Tríceps", exercise: "Extensión tras nuca con mancuerna", sets: 3, reps: 10, weight: 12.5, done: true },
-            { muscle: "Tríceps", exercise: "Press frances", sets: 3, reps: 10, weight: 10, done: true }
-          ],
-          D2: [
-            { muscle: "Espalda", exercise: "Jalon al pecho peso libre", sets: 3, reps: 10, weight: 40, done: true },
-            { muscle: "Espalda", exercise: "Jalon al pecho a una mano peso libre", sets: 3, reps: 10, weight: 30, done: true },
-            { muscle: "Espalda", exercise: "Remo unilateral con mancuerna", sets: 3, reps: 6, weight: 35, done: true },
-            { muscle: "Bíceps", exercise: "Curl con barra Z", sets: 3, reps: 15, weight: 22.5, done: true },
-            { muscle: "Bíceps", exercise: "Barra Z braquial", sets: 3, reps: 10, weight: 22.5, done: true },
-            { muscle: "Femoral", exercise: "Curl femoral sentado", sets: 3, reps: 12, weight: 72, done: true },
-            { muscle: "Gemelo", exercise: "Gemelo en prensa", sets: 3, reps: 15, weight: 90, done: true }
-          ],
-          D3: [
-            { muscle: "Cuádriceps", exercise: "Prensa inclinada 45°", sets: 3, reps: 10, weight: 90, done: true },
-            { muscle: "Cuádriceps", exercise: "Extensiones de cuádriceps", sets: 3, reps: 15, weight: 68, done: true },
-            { muscle: "Cuádriceps", exercise: "Sentadilla libre", sets: 3, reps: 12, weight: 20, done: true },
-            { muscle: "Glúteo", exercise: "Abducciones en máquina", sets: 3, reps: 12, weight: 50, done: true },
-            { muscle: "Core", exercise: "Plancha abdominal", sets: 4, reps: 30, weight: 0, done: true },
-            { muscle: "Gemelo", exercise: "Gemelo en prensa", sets: 3, reps: 15, weight: 90, done: true }
-          ],
-          D4: [
-            { muscle: "Pecho", exercise: "Press inclinado con mancuernas", sets: 3, reps: 10, weight: 27.5, done: true },
-            { muscle: "Hombro", exercise: "Elevaciones laterales en polea", sets: 3, reps: 12, weight: 10, done: true },
-            { muscle: "Hombro", exercise: "Face pull en polea", sets: 3, reps: 10, weight: 27.5, done: true },
-            { muscle: "Espalda", exercise: "Jalon al pecho peso libre", sets: 3, reps: 10, weight: 40, done: true },
-            { muscle: "Bíceps", exercise: "Curl con barra Z", sets: 3, reps: 12, weight: 22.5, done: true },
-            { muscle: "Tríceps", exercise: "Press francés con barra Z", sets: 3, reps: 12, weight: 22.5, done: true }
-          ]
+      "profile": { "height": 177, "age": 33, "sex": "male", "activity": 1.55, "goal": "recomp" },
+      "months": {
+        "2026-12": {
+          "weeks": {
+            "1": {
+              "D1": [
+                { "muscle": "Pecho", "exercise": "Press plano con mancuerna", "sets": "3", "reps": "8", "weight": "32", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Pecho", "exercise": "Press inclinado con mancuernas", "sets": "3", "reps": "8", "weight": "25", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Pecho", "exercise": "Aperturas con mancuernas", "sets": "3", "reps": "12", "weight": "17.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Hombro", "exercise": "Press militar con mancuernas", "sets": "3", "reps": "8", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Hombro", "exercise": "Elevaciones laterales con mancuernas", "sets": "3", "reps": "10", "weight": "12.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Tríceps", "exercise": "Extensión tras nuca con mancuerna", "sets": "3", "reps": "10", "weight": "12.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Tríceps", "exercise": "Press frances", "sets": "3", "reps": "10", "weight": "10", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" }
+              ],
+              "D2": [
+                { "muscle": "Espalda", "exercise": "Jalon al pecho peso libre", "sets": "3", "reps": "10", "weight": "40", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Espalda", "exercise": "Jalon al pecho a una mano peso libre", "sets": "3", "reps": "10", "weight": "30", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Espalda", "exercise": "Remo unilateral con mancuerna", "sets": "3", "reps": "6", "weight": "35", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Bíceps", "exercise": "Curl con barra Z", "sets": "3", "reps": "15", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Bíceps", "exercise": "Barra Z braquial", "sets": "3", "reps": "10", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Femoral", "exercise": "Prensa", "sets": "3", "reps": "10", "weight": "90", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Gemelo", "exercise": "Gemelo en prensa", "sets": "3", "reps": "15", "weight": "90", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Femoral", "exercise": "Curl femoral sentado", "sets": "3", "reps": "12", "weight": "72", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" }
+              ],
+              "D3": [
+                { "muscle": "Cuádriceps", "exercise": "Prensa inclinada 45°", "sets": "3", "reps": "10", "weight": "90", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Cuádriceps", "exercise": "Extensiones de cuádriceps", "sets": "3", "reps": "15", "weight": "68", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Cuádriceps", "exercise": "Sentadilla libre", "sets": "3", "reps": "12", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Cuádriceps", "exercise": "Zancadas", "sets": "3", "reps": "8", "weight": "7.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Core", "exercise": "Plancha abdominal", "sets": "4", "reps": "1", "weight": "", "seconds": "30", "rest": "30", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Core", "exercise": "Extension lumbar", "sets": "3", "reps": "25", "weight": "", "seconds": "20", "rest": "90", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Gemelo", "exercise": "Gemelo en prensa", "sets": "3", "reps": "15", "weight": "90", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Cardio", "exercise": "Cinta inclinada (caminar rápido)", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "12", "done": true, "autofilledFrom": "" }
+              ],
+              "D4": [
+                { "muscle": "Pecho", "exercise": "Press inclinado con mancuernas", "sets": "3", "reps": "10", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Pecho", "exercise": "Aperturas con mancuernas", "sets": "3", "reps": "12", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Hombro", "exercise": "Elevaciones laterales en polea", "sets": "3", "reps": "12", "weight": "10", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Hombro", "exercise": "Face pull en polea", "sets": "3", "reps": "10", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Espalda", "exercise": "Jalon al pecho peso libre", "sets": "3", "reps": "10", "weight": "40", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Bíceps", "exercise": "Curl con barra Z", "sets": "3", "reps": "12", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Tríceps", "exercise": "Press francés con barra Z", "sets": "3", "reps": "12", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" }
+              ]
+            },
+            "2": {
+              "D1": [
+                { "muscle": "Espalda", "exercise": "Jalon al pecho peso libre", "sets": "3", "reps": "10", "weight": "42.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Espalda", "exercise": "Jalon al pecho a una mano peso libre", "sets": "3", "reps": "10", "weight": "32.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Espalda", "exercise": "Remo unilateral con mancuerna", "sets": "3", "reps": "8", "weight": "35", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Bíceps", "exercise": "Curl con barra Z", "sets": "3", "reps": "10", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Bíceps", "exercise": "Barra Z braquial", "sets": "3", "reps": "8", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Femoral", "exercise": "Curl femoral sentado", "sets": "3", "reps": "12", "weight": "73", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Glúteo", "exercise": "Abducciones en máquina", "sets": "3", "reps": "12", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Glúteo", "exercise": "Adducion", "sets": "3", "reps": "12", "weight": "46", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" }
+              ],
+              "D2": [
+                { "muscle": "Pecho", "exercise": "Press de banca", "sets": "3", "reps": "10", "weight": "62.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Pecho", "exercise": "Press inclinado con mancuernas", "sets": "3", "reps": "8", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Pecho", "exercise": "Aperturas con mancuernas", "sets": "3", "reps": "12", "weight": "17.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Hombro", "exercise": "Face pull en polea", "sets": "3", "reps": "12", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Hombro", "exercise": "Elevaciones laterales en polea", "sets": "3", "reps": "14", "weight": "10", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Tríceps", "exercise": "Polea cuerda", "sets": "3", "reps": "12", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" }
+              ],
+              "D3": [
+                { "muscle": "Cuádriceps", "exercise": "Sentadilla en multipower", "sets": "3", "reps": "10", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Cuádriceps", "exercise": "Prensa inclinada 45°", "sets": "3", "reps": "10", "weight": "100", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Femoral", "exercise": "Curl femoral sentado", "sets": "3", "reps": "12", "weight": "73", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Gemelo", "exercise": "Gemelo en prensa", "sets": "3", "reps": "25", "weight": "100", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Core", "exercise": "Ab crunch maquina", "sets": "4", "reps": "", "weight": "", "seconds": "20", "rest": "60", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Antebrazo", "exercise": "Polea", "sets": "3", "reps": "15", "weight": "17.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Antebrazo", "exercise": "Curl de muñeca con barra", "sets": "3", "reps": "20", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Cuádriceps", "exercise": "Extensiones de cuádriceps", "sets": "3", "reps": "15", "weight": "73", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Glúteo", "exercise": "Abducciones en máquina", "sets": "3", "reps": "15", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" }
+              ],
+              "D4": [
+                { "muscle": "Pecho", "exercise": "Aperturas en polea", "sets": "3", "reps": "12", "weight": "12.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Pecho", "exercise": "Press plano en maquina", "sets": "3", "reps": "12", "weight": "43", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Hombro", "exercise": "Press militar en maquina", "sets": "3", "reps": "10", "weight": "41", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Espalda", "exercise": "Pull over", "sets": "3", "reps": "15", "weight": "25", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Espalda", "exercise": "Dominadas pronas o asistidas", "sets": "3", "reps": "6", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Antebrazo", "exercise": "Curl de muñeca inverso con barra", "sets": "3", "reps": "15", "weight": "12.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Antebrazo", "exercise": "Curl de muñeca con barra", "sets": "3", "reps": "25", "weight": "25", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" }
+              ]
+            },
+            "3": {
+              "D1": [
+                { "muscle": "Espalda", "exercise": "Jalon al pecho", "sets": "3", "reps": "12", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Espalda", "exercise": "Jalón al pecho agarre neutro", "sets": "3", "reps": "10", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Espalda", "exercise": "Remo en máquina con apoyo al pecho", "sets": "3", "reps": "10", "weight": "25", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Bíceps", "exercise": "Banco scott maquina", "sets": "3", "reps": "15", "weight": "59", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Bíceps", "exercise": "Barra Z superserie braquial/curl", "sets": "3", "reps": "20", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Femoral", "exercise": "Curl femoral sentado", "sets": "3", "reps": "10", "weight": "68", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Glúteo", "exercise": "Abducciones en máquina", "sets": "3", "reps": "15", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Glúteo", "exercise": "Adducion", "sets": "3", "reps": "16", "weight": "46", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" }
+              ],
+              "D2": [
+                { "muscle": "Pecho", "exercise": "Press banca en multipower", "sets": "3", "reps": "8", "weight": "72.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Pecho", "exercise": "Press inclinado con mancuernas", "sets": "3", "reps": "6", "weight": "30", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Pecho", "exercise": "Aperturas en máquina (Peck Deck)", "sets": "4", "reps": "12", "weight": "59", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Hombro", "exercise": "Press militar en maquina", "sets": "3", "reps": "8", "weight": "46", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Hombro", "exercise": "Elevaciones laterales en polea", "sets": "3", "reps": "14", "weight": "10", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Tríceps", "exercise": "Polea a una mano", "sets": "3", "reps": "12", "weight": "15", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Tríceps", "exercise": "Press frances", "sets": "3", "reps": "12", "weight": "10", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" }
+              ],
+              "D3": [
+                { "muscle": "Cuádriceps", "exercise": "Sentadilla libre", "sets": "3", "reps": "10", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Cuádriceps", "exercise": "Prensa inclinada 45°", "sets": "3", "reps": "10", "weight": "100", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Glúteo", "exercise": "Adducion", "sets": "3", "reps": "12", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Gemelo", "exercise": "Gemelo en prensa", "sets": "3", "reps": "25", "weight": "100", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Core", "exercise": "Ab crunch maquina", "sets": "4", "reps": "", "weight": "", "seconds": "20", "rest": "60", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Antebrazo", "exercise": "Polea", "sets": "3", "reps": "15", "weight": "17.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Cuádriceps", "exercise": "Extensiones de cuádriceps", "sets": "3", "reps": "15", "weight": "68", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Glúteo", "exercise": "Abducciones en máquina", "sets": "3", "reps": "15", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" }
+              ],
+              "D4": [
+                { "muscle": "Pecho", "exercise": "Aperturas en polea", "sets": "3", "reps": "12", "weight": "12.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Pecho", "exercise": "Press plano en maquina", "sets": "3", "reps": "12", "weight": "43", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Hombro", "exercise": "Press militar en maquina", "sets": "3", "reps": "10", "weight": "41", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Espalda", "exercise": "Pull over", "sets": "3", "reps": "15", "weight": "25", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Espalda", "exercise": "Dominadas pronas o asistidas", "sets": "3", "reps": "6", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Antebrazo", "exercise": "Curl de muñeca inverso con barra", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Antebrazo", "exercise": "Curl de muñeca con barra", "sets": "3", "reps": "10", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" }
+              ]
+            },
+            "4": {
+              "D1": [
+                { "muscle": "Espalda", "exercise": "Jalon al pecho", "sets": "3", "reps": "12", "weight": "55", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Espalda", "exercise": "Jalón al pecho agarre neutro", "sets": "3", "reps": "10", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Espalda", "exercise": "Remo unilateral con mancuerna", "sets": "3", "reps": "8", "weight": "32.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Bíceps", "exercise": "Barra Z braquial", "sets": "3", "reps": "12", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Bíceps", "exercise": "Banco scoot", "sets": "3", "reps": "15", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Femoral", "exercise": "Curl femoral sentado", "sets": "3", "reps": "12", "weight": "73", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" },
+                { "muscle": "Glúteo", "exercise": "Abducciones en máquina", "sets": "3", "reps": "15", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "" }
+              ],
+              "D2": [
+                { "muscle": "Pecho", "exercise": "Press banca en multipower", "sets": "3", "reps": "8", "weight": "72.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Pecho", "exercise": "Press inclinado con mancuernas", "sets": "3", "reps": "6", "weight": "30", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Pecho", "exercise": "Aperturas en máquina (Peck Deck)", "sets": "4", "reps": "12", "weight": "59", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Hombro", "exercise": "Press militar en maquina", "sets": "3", "reps": "8", "weight": "46", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Hombro", "exercise": "Elevaciones laterales en polea", "sets": "3", "reps": "14", "weight": "10", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Tríceps", "exercise": "Polea a una mano", "sets": "3", "reps": "12", "weight": "15", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Tríceps", "exercise": "Press frances", "sets": "3", "reps": "12", "weight": "10", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" }
+              ],
+              "D3": [
+                { "muscle": "Cuádriceps", "exercise": "Sentadilla libre", "sets": "3", "reps": "10", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Cuádriceps", "exercise": "Prensa inclinada 45°", "sets": "3", "reps": "10", "weight": "100", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Glúteo", "exercise": "Adducion", "sets": "3", "reps": "12", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Gemelo", "exercise": "Gemelo en prensa", "sets": "3", "reps": "25", "weight": "100", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Core", "exercise": "Ab crunch maquina", "sets": "4", "reps": "", "weight": "", "seconds": "20", "rest": "60", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Antebrazo", "exercise": "Polea", "sets": "3", "reps": "15", "weight": "17.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Antebrazo", "exercise": "Curl de muñeca con barra", "sets": "3", "reps": "20", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Cuádriceps", "exercise": "Extensiones de cuádriceps", "sets": "3", "reps": "15", "weight": "68", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Glúteo", "exercise": "Abducciones en máquina", "sets": "3", "reps": "15", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" }
+              ],
+              "D4": [
+                { "muscle": "Pecho", "exercise": "Aperturas en polea", "sets": "3", "reps": "12", "weight": "12.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Pecho", "exercise": "Press plano en maquina", "sets": "3", "reps": "12", "weight": "43", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Hombro", "exercise": "Press militar en maquina", "sets": "3", "reps": "10", "weight": "41", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Espalda", "exercise": "Pull over", "sets": "3", "reps": "15", "weight": "25", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Espalda", "exercise": "Dominadas pronas o asistidas", "sets": "3", "reps": "6", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Antebrazo", "exercise": "Curl de muñeca inverso con barra", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" },
+                { "muscle": "Antebrazo", "exercise": "Curl de muñeca con barra", "sets": "3", "reps": "10", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" }
+              ]
+            }
+          },
+          "calendar": {
+            "7": { "session": "D1", "week": 1, "done": true }, "8": { "session": "D2", "week": 1, "done": true },
+            "9": { "session": "D3", "week": 1, "done": true }, "10": { "session": "D4", "week": 1, "done": true },
+            "15": { "session": "D1", "week": 2, "done": true }, "16": { "session": "D2", "week": 2, "done": true },
+            "17": { "session": "D3", "week": 2, "done": true }, "18": { "session": "D4", "week": 2, "done": true },
+            "19": { "session": "D1", "week": 3, "done": true }, "23": { "session": "D2", "week": 3, "done": true },
+            "24": { "session": "D3", "week": 3, "done": true }, "28": { "session": "D1", "week": 4, "done": true },
+            "30": { "session": "D2", "week": 4, "done": false }, "31": { "session": "D3", "week": 4, "done": false }
+          },
+          "body": { "weight": "74.5", "fat": "14.4", "muscle": "35.7", "calories": "2709" }
         },
-        "2": {
-          D1: [
-            { muscle: "Pecho", exercise: "Press plano con mancuerna", sets: 3, reps: 9, weight: 32.5, done: false },
-            { muscle: "Pecho", exercise: "Press inclinado con mancuernas", sets: 3, reps: 9, weight: 25, done: false },
-            { muscle: "Hombro", exercise: "Press militar con mancuernas", sets: 3, reps: 9, weight: 20, done: false },
-            { muscle: "Hombro", exercise: "Elevaciones laterales con mancuernas", sets: 3, reps: 12, weight: 12.5, done: false },
-            { muscle: "Tríceps", exercise: "Extensión tras nuca con mancuerna", sets: 3, reps: 12, weight: 12.5, done: false }
-          ],
-          D2: [
-            { muscle: "Espalda", exercise: "Jalon al pecho peso libre", sets: 3, reps: 10, weight: 42.5, done: false },
-            { muscle: "Espalda", exercise: "Remo unilateral con mancuerna", sets: 3, reps: 8, weight: 35, done: false },
-            { muscle: "Bíceps", exercise: "Curl con barra Z", sets: 3, reps: 12, weight: 25, done: false },
-            { muscle: "Femoral", exercise: "Curl femoral sentado", sets: 3, reps: 12, weight: 74, done: false }
-          ],
-          D3: [
-            { muscle: "Cuádriceps", exercise: "Prensa inclinada 45°", sets: 3, reps: 10, weight: 95, done: false },
-            { muscle: "Cuádriceps", exercise: "Extensiones de cuádriceps", sets: 3, reps: 15, weight: 70, done: false },
-            { muscle: "Glúteo", exercise: "Abducciones en máquina", sets: 3, reps: 15, weight: 50, done: false },
-            { muscle: "Core", exercise: "Ab crunch maquina", sets: 4, reps: 20, weight: 0, done: false }
-          ],
-          D4: [
-            { muscle: "Pecho", exercise: "Press inclinado con mancuernas", sets: 3, reps: 10, weight: 27.5, done: false },
-            { muscle: "Espalda", exercise: "Pull over", sets: 3, reps: 15, weight: 25, done: false },
-            { muscle: "Antebrazo", exercise: "Curl de muñeca con barra", sets: 3, reps: 15, weight: 20, done: false }
-          ]
-        },
-        "3": {
-          D1: [
-            { muscle: "Pecho", exercise: "Press banca en multipower", sets: 3, reps: 8, weight: 72.5, done: false },
-            { muscle: "Hombro", exercise: "Press militar en maquina", sets: 3, reps: 8, weight: 45, done: false },
-            { muscle: "Tríceps", exercise: "Polea cuerda", sets: 3, reps: 12, weight: 27.5, done: false }
-          ],
-          D2: [
-            { muscle: "Espalda", exercise: "Jalon al pecho", sets: 3, reps: 12, weight: 50, done: false },
-            { muscle: "Bíceps", exercise: "Banco scott maquina", sets: 3, reps: 15, weight: 59, done: false }
-          ],
-          D3: [
-            { muscle: "Cuádriceps", exercise: "Prensa inclinada 45°", sets: 3, reps: 10, weight: 100, done: false },
-            { muscle: "Gemelo", exercise: "Gemelo en prensa", sets: 3, reps: 20, weight: 100, done: false }
-          ],
-          D4: [
-            { muscle: "Pecho", exercise: "Press plano en maquina", sets: 3, reps: 12, weight: 45, done: false },
-            { muscle: "Espalda", exercise: "Dominadas pronas o asistidas", sets: 3, reps: 6, weight: 0, done: false }
-          ]
-        },
-        "4": {
-          D1: [{ muscle: "Pecho", exercise: "Press plano con mancuerna", sets: 3, reps: 10, weight: 35, done: false }],
-          D2: [{ muscle: "Espalda", exercise: "Jalon al pecho peso libre", sets: 3, reps: 10, weight: 45, done: false }],
-          D3: [{ muscle: "Cuádriceps", exercise: "Prensa inclinada 45°", sets: 3, reps: 10, weight: 105, done: false }],
-          D4: [{ muscle: "Hombro", exercise: "Press militar con mancuernas", sets: 3, reps: 10, weight: 22.5, done: false }]
+        "2027-01": {
+          "weeks": {
+            "1": { "D1": [{ "muscle": "Glúteo", "exercise": "Hip Thrust con barra", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "" }], "D2": [], "D3": [], "D4": [] },
+            "2": { "D1": [], "D2": [], "D3": [], "D4": [] },
+            "3": { "D1": [], "D2": [], "D3": [], "D4": [] },
+            "4": { "D1": [], "D2": [], "D3": [], "D4": [] }
+          },
+          "calendar": {},
+          "body": { "weight": "", "fat": "", "muscle": "", "calories": "" }
         }
       },
-      calendar: {
-        "2026-12-07": { session: "D1", week: "1", pct: 100 },
-        "2026-12-08": { session: "D2", week: "1", pct: 100 },
-        "2026-12-09": { session: "D3", week: "1", pct: 100 },
-        "2026-12-10": { session: "D4", week: "1", pct: 100 },
-        "2026-12-15": { session: "D1", week: "2", pct: 0 },
-        "2026-12-16": { session: "D2", week: "2", pct: 0 },
-        "2026-12-17": { session: "D3", week: "2", pct: 0 },
-        "2026-12-18": { session: "D4", week: "2", pct: 0 },
-        "2026-12-22": { session: "D1", week: "3", pct: 0 },
-        "2026-12-23": { session: "D2", week: "3", pct: 0 },
-        "2026-12-24": { session: "D3", week: "3", pct: 0 },
-        "2026-12-29": { session: "D1", week: "4", pct: 0 }
-      },
-      yearCounts: [12, 14, 16, 15, 17, 14, 11, 13, 16, 15, 14, 12]
+      "coach": { "phase": "hipertrofia", "daysPerWeek": "4", "priority": "", "notes": "", "cycleStartMonth": "2026-12", "smartAutofill": true, "cycleLength": "4" }
     };
 
-    const STORAGE_KEY = "fit3d_planner_dashboard_v2";
-    let state = loadState();
-    let currentView = "dia";
-    let currentDay = "D1";
-    let selectedMuscle = null;
-    let confirmArmed = {};
-    let viewMonth = 11; // Diciembre 2026
-    let viewYear = 2026;
+    const DAY_META = {
+      D1: { title: "Push Day", muscles: ["Pecho", "Hombro", "Tríceps"] },
+      D2: { title: "Pull Day", muscles: ["Espalda", "Bíceps", "Femoral", "Gemelo"] },
+      D3: { title: "Legs Day", muscles: ["Cuádriceps", "Glúteo", "Gemelo", "Core"] },
+      D4: { title: "Upper/Arms", muscles: ["Pecho", "Hombro", "Espalda", "Bíceps", "Tríceps"] }
+    };
 
-    function loadState() {
+    let db = loadDB();
+    db.habits = db.habits || { water: 6, waterGoal: 8, protein: 145, proteinGoal: 165, steps: 8420 };
+
+    let month = "2026-12", week = "1", day = "D1", selectedMuscle = null;
+    let timerSeconds = 74, timerInterval = null, timerRunning = false;
+    let photoEnabled = false;
+
+    function loadDB() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) return JSON.parse(raw);
       } catch (e) {}
-      return JSON.parse(JSON.stringify(BASE_DATA));
+      return JSON.parse(JSON.stringify(EMBEDDED_BACKUP));
     }
 
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    function saveDB() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
     }
 
     function toast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0", "pointer-events-none");
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => el.classList.add("opacity-0", "pointer-events-none"), 2200);
     }
 
-    function getWeek() { return document.getElementById("weekSelect").value; }
-    function getDay() { return currentDay; }
-    function setDay(day) {
-      currentDay = day;
-      document.querySelectorAll(".day-pill").forEach(p => p.classList.toggle("active", p.dataset.dayPill === day));
-    }
-    function getDayList() { return state.weeks[getWeek()][getDay()]; }
-
-    function stepDumbbell(current, dir) {
-      const w = Number(current) || 0;
-      if (w <= 0) return dir > 0 ? 1 : 0;
-      if (w > 50) return Math.max(0, +(w + dir * 2.5).toFixed(2));
-      let idx = DUMBBELL_LADDER.findIndex(v => v >= w);
-      if (idx === -1) idx = DUMBBELL_LADDER.length - 1;
-      if (DUMBBELL_LADDER[idx] > w && dir < 0) idx = Math.max(0, idx - 1);
-      else idx = Math.min(DUMBBELL_LADDER.length - 1, Math.max(0, idx + dir));
-      return DUMBBELL_LADDER[idx];
+    function getList() {
+      db.months = db.months || {};
+      db.months[month] = db.months[month] || { weeks: {}, calendar: {}, body: {} };
+      db.months[month].weeks = db.months[month].weeks || {};
+      db.months[month].weeks[week] = db.months[month].weeks[week] || { D1: [], D2: [], D3: [], D4: [] };
+      db.months[month].weeks[week][day] = db.months[month].weeks[week][day] || [];
+      return db.months[month].weeks[week][day];
     }
 
-    // =========================================================================
-    // 2. HEAT-MAP CALCULATION & ANATOMY SYNC
-    // =========================================================================
-    function computeMuscleHeat() {
-      const list = getDayList();
-      const map = {};
-      Object.keys(state.exercises).forEach(m => { map[m] = { doneSets: 0, totalSets: 0, volume: 0, heat: 0 }; });
-      list.forEach(item => {
-        const m = item.muscle || "Core";
-        if (!map[m]) map[m] = { doneSets: 0, totalSets: 0, volume: 0, heat: 0 };
-        const s = Number(item.sets) || 1;
-        const r = Number(item.reps) || 1;
-        const w = Number(item.weight) || 0;
-        map[m].totalSets += s;
-        if (item.done) {
-          map[m].doneSets += s;
-          map[m].volume += s * r * Math.max(1, w);
-        }
-      });
-      Object.keys(map).forEach(m => {
-        const d = map[m];
-        const ratio = d.totalSets ? d.doneSets / d.totalSets : 0;
-        const setBoost = Math.min(1, d.doneSets / 9);
-        d.heat = Math.min(1, ratio * 0.55 + setBoost * 0.45);
-      });
-      return map;
+    function formatMeta(ex) {
+      const parts = [];
+      if (ex.weight !== "" && ex.weight !== null && Number(ex.weight) > 0) parts.push(`${ex.weight} kg`);
+      if (ex.reps !== "" && ex.reps !== null) parts.push(`× ${ex.reps}`);
+      if (ex.seconds) parts.push(`${ex.seconds}s`);
+      if (ex.minutes) parts.push(`${ex.minutes} min`);
+      return parts.length ? parts.join(" ") : (ex.sets ? `${ex.sets} sets` : "Sin registrar");
     }
 
-    function heatFill(heat) {
-      if (heat <= 0.01) return "url(#metalBase)";
-      if (heat <= 0.35) return "#d97706";
-      if (heat <= 0.70) return "#f97316";
-      return "#ef4444";
-    }
+    function render() {
+      const allList = getList();
+      const filtered = selectedMuscle ? allList.filter(x => x.muscle === selectedMuscle) : allList;
+      const done = allList.filter(x => x.done).length;
+      const left = Math.max(0, allList.length - done);
+      const pct = allList.length ? Math.round((done / allList.length) * 100) : 0;
 
-    function renderAnatomy(heatMap) {
-      document.querySelectorAll(".muscle-path").forEach(el => {
-        const m = el.getAttribute("data-muscle");
-        const h = heatMap[m]?.heat || 0;
-        el.style.fill = heatFill(h);
-        el.classList.toggle("focused", selectedMuscle === m);
-        if (h > 0.35 && selectedMuscle !== m) {
-          el.style.filter = `drop-shadow(0 0 ${Math.round(h * 8)}px rgba(249,115,22,${(0.35 + h * 0.5).toFixed(2)}))`;
-        } else if (selectedMuscle !== m) {
-          el.style.filter = "none";
-        }
-      });
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.day === day));
 
-      document.querySelectorAll(".muscle-heat-overlay").forEach(ov => {
-        const m = ov.getAttribute("data-heat-muscle");
-        const h = heatMap[m]?.heat || 0;
-        ov.style.opacity = h > 0.01 ? (0.28 + h * 0.72).toFixed(2) : "0";
-        ov.style.filter = h > 0.65 ? `drop-shadow(0 0 ${Math.round(h * 12)}px rgba(249,115,22,0.88))` : "none";
-      });
+      // Ring & volume bar
+      document.getElementById("progressRing").setAttribute("stroke-dashoffset", (314.16 - (pct / 100) * 314.16).toFixed(2));
+      document.getElementById("progressPct").textContent = `${pct}%`;
+      document.getElementById("volumeBar").style.width = `${pct}%`;
+      document.getElementById("volumePctLabel").textContent = `${pct}%`;
 
-      const pill = document.getElementById("topMusclePill");
-      const box = document.getElementById("muscleInspector");
-      const avgHeat = (() => {
-        const active = Object.values(heatMap).filter(v => v.totalSets > 0);
-        if (!active.length) return 0;
-        return Math.round((active.reduce((a, b) => a + b.heat, 0) / active.length) * 100);
-      })();
-      document.getElementById("muscleLoadPct").textContent = `${avgHeat}%`;
-
+      // Heading & filter badge
+      document.getElementById("dayHeading").textContent = `${DAY_META[day].title} · ${left} ${left === 1 ? "set" : "sets"} left`;
+      const badge = document.getElementById("clearFilterBadge");
       if (selectedMuscle) {
-        const v = heatMap[selectedMuscle] || { doneSets: 0, totalSets: 0, heat: 0, volume: 0 };
-        pill.textContent = `${selectedMuscle} · ${Math.round(v.heat * 100)}%`;
-        box.innerHTML = `<strong class="text-orange-300">${selectedMuscle}</strong> · Series: <b>${v.doneSets}/${v.totalSets}</b> · Volumen: <b>${Math.round(v.volume)} kg</b>. Pulsa de nuevo para quitar filtro.`;
+        badge.textContent = `✕ ${selectedMuscle}`;
+        badge.classList.remove("hidden");
       } else {
-        const top = Object.entries(heatMap).filter(([, v]) => v.doneSets > 0).sort((a, b) => b[1].heat - a[1].heat)[0];
-        if (top) {
-          pill.textContent = `${top[0]} · ${Math.round(top[1].heat * 100)}%`;
-          box.innerHTML = `Mayor carga hoy: <strong class="text-orange-300">${top[0]}</strong> (${top[1].doneSets}/${top[1].totalSets} series · ${Math.round(top[1].volume)} kg). Pulsa un músculo para filtrar.`;
-        } else {
-          pill.textContent = "Sin carga";
-          box.textContent = "Marca ejercicios en la derecha para iluminar los músculos en tiempo real.";
-        }
+        badge.classList.add("hidden");
       }
-    }
 
-    // =========================================================================
-    // 3. VISTA DÍA
-    // =========================================================================
-    function renderDayView() {
-      const list = getDayList();
-      const totalSets = list.reduce((a, b) => a + (Number(b.sets) || 0), 0);
-      const doneSets = list.reduce((a, b) => a + (b.done ? (Number(b.sets) || 0) : 0), 0);
-      const doneExercises = list.filter(x => x.done).length;
-      const pendingExercises = Math.max(0, list.length - doneExercises);
-      const pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
-      const totalVol = list.reduce((a, b) => a + (b.done ? (Number(b.sets) || 0) * (Number(b.reps) || 0) * (Number(b.weight) || 0) : 0), 0);
+      // Body stats
+      const body = db.months[month]?.body || {};
+      document.getElementById("bodyStats").innerHTML = `
+        <div class="px-2.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10">Peso <b class="text-white float-right">${body.weight || "-"} kg</b></div>
+        <div class="px-2.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10">Grasa <b class="text-white float-right">${body.fat || "-"}%</b></div>
+        <div class="px-2.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10">Músculo <b class="text-white float-right">${body.muscle || "-"}</b></div>
+        <div class="px-2.5 py-1.5 rounded-xl bg-white/[0.04] border border-white/10">Kcal <b class="text-white float-right">${body.calories || "-"}</b></div>
+      `;
 
-      const circ = 314.16;
-      document.getElementById("progressRing").style.strokeDashoffset = circ - (pct / 100) * circ;
-      document.getElementById("ringPct").textContent = `${pct}%`;
-      document.getElementById("ringHeadline").textContent = DAY_LABELS[getDay()] || getDay();
-      document.getElementById("ringSub").textContent = `${doneExercises} / ${list.length} ejercicios`;
-      document.getElementById("setsBadge").textContent = `${doneSets}/${totalSets} series`;
-      document.getElementById("volBadge").textContent = `${Math.round(totalVol)} kg`;
-      document.getElementById("sessionTitle").textContent = `${DAY_LABELS[getDay()].split("·")[1].trim()} · ${pendingExercises} ${pendingExercises === 1 ? "pendiente" : "pendientes"}`;
+      // Habits
+      document.getElementById("waterVal").textContent = `${db.habits.water}/${db.habits.waterGoal} Glasses`;
+      document.getElementById("proteinVal").textContent = `${db.habits.protein}g / ${db.habits.proteinGoal}g`;
+      document.getElementById("stepsVal").textContent = Number(db.habits.steps).toLocaleString("en-US");
 
-      // Editable habit cards
-      const defs = [
-        { key: "water", label: "Agua", unit: "vasos", step: 1 },
-        { key: "protein", label: "Proteína", unit: "g", step: 15 },
-        { key: "steps", label: "Pasos", unit: "", step: 1000 },
-        { key: "sleep", label: "Sueño", unit: "h", step: 0.5 }
-      ];
-      const hg = document.getElementById("habitsGrid");
-      hg.innerHTML = "";
-      defs.forEach(d => {
-        const val = Number(state.habits[d.key] || 0);
-        const goal = Math.max(0.5, Number(state.goals[d.key] || 1));
-        const hpct = Math.min(100, Math.round((val / goal) * 100));
-        const card = document.createElement("div");
-        card.className = "glass-sub p-3";
-        card.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-300">${d.label}</span>
-            <span class="text-[11px] font-bold text-orange-300">${hpct}%</span>
-          </div>
-          <div class="mt-1 flex items-baseline justify-between gap-2">
-            <span class="text-lg font-extrabold text-white">${val}<span class="ml-1 text-xs font-normal text-slate-400">${d.unit}</span></span>
-            <label class="flex items-center gap-1 text-[10px] text-slate-400">Meta
-              <input type="number" step="${d.step}" value="${goal}" class="glass-input !w-16 !px-1.5 !py-0.5 !text-[11px]" />
-            </label>
-          </div>
-          <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-            <div class="h-full rounded-full bg-gradient-to-r from-orange-400 to-orange-600 transition-all" style="width:${hpct}%"></div>
-          </div>
-          <div class="mt-2 flex gap-1.5">
-            <button type="button" data-d="-${d.step}" class="glass-btn flex-1 !py-1 !text-xs">−${d.step}</button>
-            <button type="button" data-d="${d.step}" class="glass-btn flex-1 !py-1 !text-xs">+${d.step}</button>
-          </div>
-        `;
-        card.querySelector("input").addEventListener("change", e => {
-          state.goals[d.key] = Math.max(0.5, Number(e.target.value) || 1);
-          saveState();
-          renderDayView();
-        });
-        card.querySelectorAll("[data-d]").forEach(btn => btn.addEventListener("click", () => {
-          state.habits[d.key] = Math.max(0, +(val + Number(btn.dataset.d)).toFixed(1));
-          saveState();
-          renderDayView();
-        }));
-        hg.appendChild(card);
+      // Anatomy glow
+      const activeMuscles = new Set([...(DAY_META[day]?.muscles || []), ...allList.map(x => x.muscle)]);
+      document.querySelectorAll(".muscle-part").forEach(el => {
+        const m = el.dataset.muscle;
+        el.classList.toggle("active", activeMuscles.has(m));
+        el.classList.toggle("selected", selectedMuscle === m);
       });
 
-      // Workout checklist
-      const el = document.getElementById("exerciseList");
-      el.innerHTML = "";
-      const filtered = list
-        .map((item, idx) => ({ item, idx }))
-        .filter(x => !selectedMuscle || x.item.muscle === selectedMuscle);
-
+      // Exercise list
+      const box = document.getElementById("exerciseList");
+      box.innerHTML = "";
       if (!filtered.length) {
-        el.innerHTML = `<div class="glass-sub p-3 text-center text-xs text-slate-400">No hay ejercicios para ${selectedMuscle || "esta sesión"}.</div>`;
+        box.innerHTML = `<div class="text-xs text-slate-400 p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-center">Sin ejercicios para ${month} · S${week} · ${day}${selectedMuscle ? ` (${selectedMuscle})` : ""}.</div>`;
+        return;
       }
 
-      filtered.forEach(({ item, idx }) => {
-        const opts = (state.exercises[item.muscle] || [item.exercise])
-          .map(name => `<option value="${name.replace(/"/g, "&quot;")}" ${name === item.exercise ? "selected" : ""}>${name}</option>`).join("");
+      filtered.forEach(ex => {
         const row = document.createElement("div");
-        row.className = "glass-sub p-2.5 transition " + (item.done ? "border-orange-400/40 bg-orange-500/10" : "");
+        row.className = `flex items-center justify-between gap-2 p-3 rounded-2xl border transition ${
+          ex.done ? "bg-white/[0.07] border-orange-400/40" : "bg-white/[0.03] border-white/10 hover:border-white/20"
+        }`;
         row.innerHTML = `
-          <div class="flex items-start gap-2.5">
-            <input type="checkbox" ${item.done ? "checked" : ""} class="mt-1 h-4 w-4 cursor-pointer accent-orange-500" />
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" data-focus="${item.muscle}" class="rounded-full border border-orange-400/30 bg-orange-500/20 px-2 py-0.5 text-[10px] font-bold text-orange-200">${item.muscle}</button>
-                <select data-swap class="glass-select min-w-[130px] flex-1 !px-2 !py-0.5 !text-xs font-semibold">${opts}</select>
-              </div>
-              <div class="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
-                <div class="stepper">
-                  <button type="button" data-w="-1">−</button>
-                  <span class="min-w-[46px] text-center font-bold">${item.weight || 0} kg</span>
-                  <button type="button" data-w="1">+</button>
-                </div>
-                <div class="stepper">
-                  <button type="button" data-r="-1">−</button>
-                  <span class="min-w-[42px] text-center font-bold">${item.reps || 0} rep</span>
-                  <button type="button" data-r="1">+</button>
-                </div>
-                <div class="stepper">
-                  <button type="button" data-s="-1">−</button>
-                  <span class="min-w-[38px] text-center font-bold">${item.sets || 1} ser</span>
-                  <button type="button" data-s="1">+</button>
-                </div>
-              </div>
+          <div class="flex items-start gap-2.5 min-w-0 flex-1">
+            <input type="checkbox" ${ex.done ? "checked" : ""} class="mt-1 w-4 h-4 rounded accent-[#FF6A3D] cursor-pointer shrink-0" />
+            <div class="min-w-0">
+              <div class="text-sm font-medium text-white truncate">${ex.exercise}</div>
+              <div class="text-xs font-semibold text-slate-300 mt-0.5">${formatMeta(ex)} <span class="text-[10px] text-orange-300/85">· ${ex.muscle}</span></div>
             </div>
-            <button type="button" data-del class="glass-btn border-red-400/25 !px-2 !py-1 !text-xs text-red-200">✕</button>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-op="-" class="w-6 h-6 rounded-md bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 cursor-pointer" title="-2.5 kg">−</button>
+            <button type="button" data-op="+" class="w-6 h-6 rounded-md bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 cursor-pointer" title="+2.5 kg">+</button>
+            <button type="button" data-op="chk" class="w-6 h-6 rounded-md ${ex.done ? "bg-[#FF6A3D] text-slate-950" : "bg-white/15 text-slate-200"} hover:brightness-110 text-xs font-bold cursor-pointer">✓</button>
           </div>
         `;
-
         row.querySelector('input[type="checkbox"]').addEventListener("change", e => {
-          item.done = e.target.checked;
-          saveState();
-          renderDayView();
+          ex.done = e.target.checked; saveDB(); render();
         });
-        row.querySelector("[data-focus]").addEventListener("click", () => {
-          selectedMuscle = selectedMuscle === item.muscle ? null : item.muscle;
-          renderDayView();
+        row.querySelector('[data-op="chk"]').addEventListener("click", () => {
+          ex.done = !ex.done; saveDB(); render();
         });
-        row.querySelector("[data-swap]").addEventListener("change", e => {
-          item.exercise = e.target.value;
-          saveState();
-          toast("Ejercicio sustituido");
+        row.querySelector('[data-op="-"]').addEventListener("click", () => {
+          const cur = parseFloat(ex.weight) || 0;
+          ex.weight = String(Math.max(0, +(cur - 2.5).toFixed(1)));
+          saveDB(); render();
         });
-        row.querySelector('[data-w="-1"]').addEventListener("click", () => { item.weight = stepDumbbell(item.weight, -1); saveState(); renderDayView(); });
-        row.querySelector('[data-w="1"]').addEventListener("click", () => { item.weight = stepDumbbell(item.weight, 1); saveState(); renderDayView(); });
-        row.querySelector('[data-r="-1"]').addEventListener("click", () => { item.reps = Math.max(1, (Number(item.reps) || 1) - 1); saveState(); renderDayView(); });
-        row.querySelector('[data-r="1"]').addEventListener("click", () => { item.reps = (Number(item.reps) || 0) + 1; saveState(); renderDayView(); });
-        row.querySelector('[data-s="-1"]').addEventListener("click", () => { item.sets = Math.max(1, (Number(item.sets) || 1) - 1); saveState(); renderDayView(); });
-        row.querySelector('[data-s="1"]').addEventListener("click", () => { item.sets = (Number(item.sets) || 0) + 1; saveState(); renderDayView(); });
-
-        const delBtn = row.querySelector("[data-del]");
-        delBtn.addEventListener("click", () => {
-          const key = `del_${getWeek()}_${getDay()}_${idx}`;
-          if (!confirmArmed[key]) {
-            confirmArmed[key] = true;
-            delBtn.textContent = "?";
-            setTimeout(() => { confirmArmed[key] = false; delBtn.textContent = "✕"; }, 2400);
-            return;
-          }
-          list.splice(idx, 1);
-          saveState();
-          renderDayView();
-          toast("Ejercicio eliminado");
+        row.querySelector('[data-op="+"]').addEventListener("click", () => {
+          const cur = parseFloat(ex.weight) || 0;
+          ex.weight = String(+(cur + 2.5).toFixed(1));
+          saveDB(); render();
         });
-        el.appendChild(row);
-      });
-
-      renderAnatomy(computeMuscleHeat());
-    }
-
-    // =========================================================================
-    // 4. VISTA SEMANA (Drag & Drop D1–D4)
-    // =========================================================================
-    function renderWeekView() {
-      const w = getWeek();
-      document.getElementById("weekViewTitle").textContent = `Semana ${w} · Planificación 4D`;
-      const weekObj = state.weeks[w];
-      const grid = document.getElementById("weekColumnsGrid");
-      grid.innerHTML = "";
-
-      ["D1", "D2", "D3", "D4"].forEach(d => {
-        const rows = weekObj[d] || [];
-        const done = rows.filter(r => r.done).length;
-        const pct = rows.length ? Math.round((done / rows.length) * 100) : 0;
-        const totalSets = rows.reduce((a, b) => a + (Number(b.sets) || 0), 0);
-
-        const col = document.createElement("div");
-        col.className = "glass-card flex min-h-[260px] flex-col gap-2.5 p-4";
-        col.innerHTML = `
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white">${DAY_LABELS[d]}</h3>
-            <span class="rounded-full bg-orange-500/20 px-2 py-0.5 text-[11px] font-bold text-orange-200">${pct}%</span>
-          </div>
-          <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-            <div class="h-full rounded-full bg-gradient-to-r from-orange-400 to-orange-600" style="width:${pct}%"></div>
-          </div>
-          <p class="text-[11px] text-slate-400">${done}/${rows.length} hechos · ${totalSets} series</p>
-          <div class="flex flex-1 flex-col gap-2" data-dropzone="${d}"></div>
-        `;
-
-        const dz = col.querySelector("[data-dropzone]");
-        col.addEventListener("dragover", e => { e.preventDefault(); col.classList.add("border-orange-400"); });
-        col.addEventListener("dragleave", () => col.classList.remove("border-orange-400"));
-        col.addEventListener("drop", e => {
-          e.preventDefault();
-          col.classList.remove("border-orange-400");
-          const payload = JSON.parse(e.dataTransfer.getData("text/plain"));
-          if (payload.fromDay === d) return;
-          const [moved] = weekObj[payload.fromDay].splice(payload.index, 1);
-          weekObj[d].push(moved);
-          saveState();
-          renderWeekView();
-          toast(`Movido a ${d}`);
-        });
-
-        rows.forEach((item, idx) => {
-          const chip = document.createElement("div");
-          chip.draggable = true;
-          chip.className = "glass-sub flex cursor-grab items-center justify-between gap-2 px-2.5 py-2 text-xs active:cursor-grabbing";
-          chip.innerHTML = `
-            <span class="truncate font-medium ${item.done ? "text-orange-300" : "text-slate-100"}">${item.done ? "✓ " : ""}${item.exercise}</span>
-            <span class="shrink-0 rounded bg-orange-500/20 px-1.5 py-0.5 text-[10px] font-bold text-orange-200">${item.sets}×${item.reps}</span>
-          `;
-          chip.addEventListener("dragstart", e => {
-            e.dataTransfer.setData("text/plain", JSON.stringify({ fromDay: d, index: idx }));
-          });
-          dz.appendChild(chip);
-        });
-
-        grid.appendChild(col);
+        box.appendChild(row);
       });
     }
 
-    // =========================================================================
-    // 5. VISTA MES (Interactive Calendar Grid)
-    // =========================================================================
-    function renderMonthView() {
-      document.getElementById("monthViewTitle").textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
-      const grid = document.getElementById("monthCalendarGrid");
-      grid.innerHTML = "";
+    // Studio Photo Layer (upload once, saved in localStorage)
+    const photoLayer = document.getElementById("studioPhotoLayer");
+    const photoToggleBtn = document.getElementById("photoToggleBtn");
+    const photoOpacitySlider = document.getElementById("photoOpacitySlider");
 
-      const firstDay = new Date(viewYear, viewMonth, 1);
-      const startOffset = (firstDay.getDay() + 6) % 7;
-      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-
-      let trainedDays = 0;
-      for (let i = 0; i < startOffset; i++) {
-        const empty = document.createElement("div");
-        empty.className = "rounded-xl border border-transparent p-2";
-        grid.appendChild(empty);
+    function applyPhotoState() {
+      const hasSrc = Boolean(photoLayer.getAttribute("src"));
+      if (photoEnabled && hasSrc) {
+        photoLayer.style.opacity = (Number(photoOpacitySlider.value) / 100).toFixed(2);
+        photoToggleBtn.textContent = "ON";
+        photoToggleBtn.className = "px-2 py-0.5 rounded-lg text-[10px] font-bold bg-[#FF6A3D] text-slate-950 cursor-pointer";
+      } else {
+        photoLayer.style.opacity = "0";
+        photoToggleBtn.textContent = "OFF";
+        photoToggleBtn.className = "px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white/10 hover:bg-white/20 text-slate-200 cursor-pointer";
       }
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const mm = String(viewMonth + 1).padStart(2, "0");
-        const dd = String(d).padStart(2, "0");
-        const key = `${viewYear}-${mm}-${dd}`;
-        const info = state.calendar[key];
-        if (info) trainedDays++;
-
-        const cell = document.createElement("button");
-        cell.type = "button";
-        cell.className = "glass-sub flex min-h-[70px] flex-col items-start justify-between p-2 text-left transition hover:border-orange-400/60 " +
-          (info ? "border-orange-400/40 bg-orange-500/12" : "");
-        cell.innerHTML = `
-          <span class="text-xs font-bold ${info ? "text-orange-200" : "text-slate-300"}">${d}</span>
-          ${info ? `<span class="rounded bg-orange-500/25 px-1.5 py-0.5 text-[10px] font-bold text-orange-100">${info.session} · ${info.pct}%</span>` : `<span class="text-[10px] text-slate-600">—</span>`}
-        `;
-        cell.addEventListener("click", () => {
-          if (info) {
-            document.getElementById("weekSelect").value = info.week;
-            setDay(info.session);
-          }
-          switchView("dia");
-        });
-        grid.appendChild(cell);
-      }
-
-      const monthVol = Object.values(state.weeks).reduce((accW, wObj) => {
-        return accW + Object.values(wObj).reduce((accD, arr) => {
-          return accD + arr.reduce((a, b) => a + (b.done ? (Number(b.sets) || 0) * (Number(b.reps) || 0) * (Number(b.weight) || 0) : 0), 0);
-        }, 0);
-      }, 0);
-
-      document.getElementById("monthSummaryCards").innerHTML = `
-        <div class="glass-card p-4"><p class="text-[11px] text-slate-400">Días planificados</p><p class="mt-1 text-2xl font-extrabold text-white">${trainedDays}</p></div>
-        <div class="glass-card p-4"><p class="text-[11px] text-slate-400">Agua media</p><p class="mt-1 text-2xl font-extrabold text-orange-300">${state.habits.water} / ${state.goals.water} <span class="text-xs font-normal text-slate-400">vasos</span></p></div>
-        <div class="glass-card p-4"><p class="text-[11px] text-slate-400">Proteína media</p><p class="mt-1 text-2xl font-extrabold text-white">${state.habits.protein} <span class="text-xs font-normal text-slate-400">g</span></p></div>
-        <div class="glass-card p-4"><p class="text-[11px] text-slate-400">Volumen completado</p><p class="mt-1 text-2xl font-extrabold text-orange-300">${Math.round(monthVol).toLocaleString("es-ES")} <span class="text-xs font-normal text-slate-400">kg</span></p></div>
-      `;
     }
 
-    // =========================================================================
-    // 6. VISTA AÑO (2026 Heatmap & Monthly Bar Chart)
-    // =========================================================================
-    function renderYearView() {
-      const totalWorkouts = state.yearCounts.reduce((a, b) => a + b, 0);
-      const totalSetsYear = totalWorkouts * 18;
-      const totalVolYear = totalWorkouts * 4650;
-
-      document.getElementById("yearTotalsGrid").innerHTML = `
-        <div class="glass-card p-4"><p class="text-[11px] text-slate-400">Entrenos 2026</p><p class="mt-1 text-2xl font-extrabold text-white">${totalWorkouts}</p></div>
-        <div class="glass-card p-4"><p class="text-[11px] text-slate-400">Series acumuladas</p><p class="mt-1 text-2xl font-extrabold text-orange-300">${totalSetsYear.toLocaleString("es-ES")}</p></div>
-        <div class="glass-card p-4"><p class="text-[11px] text-slate-400">Volumen anual</p><p class="mt-1 text-2xl font-extrabold text-white">${totalVolYear.toLocaleString("es-ES")} <span class="text-xs font-normal text-slate-400">kg</span></p></div>
-        <div class="glass-card p-4"><p class="text-[11px] text-slate-400">Racha actual</p><p class="mt-1 text-2xl font-extrabold text-orange-300">26 <span class="text-xs font-normal text-slate-400">días</span></p></div>
-      `;
-
-      const hm = document.getElementById("yearHeatmap");
-      let colsHtml = '<div class="flex min-w-[680px] gap-1">';
-      for (let w = 0; w < 52; w++) {
-        colsHtml += '<div class="flex flex-col gap-1">';
-        for (let d = 0; d < 7; d++) {
-          const seed = (w * 7 + d * 13) % 11;
-          let cls = "bg-white/5";
-          if (seed === 2 || seed === 5) cls = "bg-orange-900/75";
-          else if (seed === 3 || seed === 7) cls = "bg-orange-600/85";
-          else if (seed === 9) cls = "bg-orange-400";
-          colsHtml += `<span class="h-3 w-3 rounded-[3px] ${cls}" title="Semana ${w + 1}"></span>`;
-        }
-        colsHtml += '</div>';
+    try {
+      const savedPhoto = localStorage.getItem(PHOTO_KEY);
+      if (savedPhoto) {
+        photoLayer.src = savedPhoto;
+        photoEnabled = true;
       }
-      colsHtml += '</div>';
-      hm.innerHTML = colsHtml;
+    } catch (e) {}
+    applyPhotoState();
 
-      const maxVal = Math.max(...state.yearCounts, 1);
-      const chart = document.getElementById("yearBarChart");
-      chart.innerHTML = state.yearCounts.map((val, idx) => {
-        const hPct = Math.round((val / maxVal) * 100);
-        return `
-          <div class="flex h-full flex-col items-center justify-end gap-1.5">
-            <span class="text-[10px] font-bold text-orange-200">${val}</span>
-            <div class="w-full rounded-t-lg bg-gradient-to-t from-orange-700 to-orange-400 transition-all" style="height:${hPct}%"></div>
-            <span class="text-[10px] font-semibold text-slate-400">${MONTH_NAMES[idx].slice(0, 3)}</span>
-          </div>
-        `;
-      }).join("");
-    }
-
-    // =========================================================================
-    // 7. NAVIGATION, SELECTORS & BACKUP
-    // =========================================================================
-    function switchView(view) {
-      currentView = view;
-      document.querySelectorAll(".seg-tab").forEach(t => t.classList.toggle("active", t.dataset.view === view));
-      ["dia", "semana", "mes", "anio"].forEach(v => {
-        const el = document.getElementById(`view-${v}`);
-        if (v === view) {
-          el.classList.remove("hidden");
-          el.classList.add(v === "dia" ? "grid" : "flex");
-        } else {
-          el.classList.add("hidden");
-          el.classList.remove("grid", "flex");
-        }
-      });
-      if (view === "dia") renderDayView();
-      if (view === "semana") renderWeekView();
-      if (view === "mes") renderMonthView();
-      if (view === "anio") renderYearView();
-    }
-
-    function populateSelectors() {
-      const muscles = Object.keys(state.exercises);
-      document.getElementById("quickMuscle").innerHTML = muscles.map(m => `<option value="${m}">${m}</option>`).join("");
-      document.getElementById("libMuscleSelect").innerHTML = muscles.map(m => `<option value="${m}">${m}</option>`).join("");
-      document.getElementById("libDatalist").innerHTML = muscles.flatMap(m => state.exercises[m]).map(ex => `<option value="${ex.replace(/"/g, "&quot;")}"></option>`).join("");
-    }
-
-    // Wire events
-    document.querySelectorAll(".seg-tab").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
-
-    document.querySelectorAll(".day-pill").forEach(pill => {
-      pill.addEventListener("click", () => {
-        setDay(pill.dataset.dayPill);
-        selectedMuscle = null;
-        if (currentView === "dia") renderDayView();
-        else switchView("dia");
-      });
-    });
-
-    document.querySelectorAll(".muscle-path").forEach(el => {
-      el.addEventListener("click", () => {
-        const m = el.getAttribute("data-muscle");
-        selectedMuscle = selectedMuscle === m ? null : m;
-        renderDayView();
-      });
-    });
-
-    document.getElementById("weekSelect").addEventListener("change", () => {
-      selectedMuscle = null;
-      if (currentView === "dia") renderDayView();
-      if (currentView === "semana") renderWeekView();
-    });
-
-    document.getElementById("completeAllBtn").addEventListener("click", () => {
-      getDayList().forEach(x => x.done = true);
-      saveState();
-      renderDayView();
-      toast("Sesión completada");
-    });
-
-    document.getElementById("copyPrevDayBtn").addEventListener("click", () => {
-      const w = Number(getWeek());
-      if (w <= 1) return toast("Ya estás en la Semana 1");
-      const prev = state.weeks[String(w - 1)][getDay()] || [];
-      state.weeks[String(w)][getDay()] = prev.map(x => ({ ...x, done: false }));
-      saveState();
-      renderDayView();
-      toast(`${getDay()} copiado de Semana ${w - 1}`);
-    });
-
-    document.getElementById("resetDayBtn").addEventListener("click", () => {
-      const btn = document.getElementById("resetDayBtn");
-      if (!confirmArmed.resetDay) {
-        confirmArmed.resetDay = true;
-        btn.textContent = "¿Confirmar reset?";
-        setTimeout(() => { confirmArmed.resetDay = false; btn.textContent = "Restablecer día"; }, 2400);
-        return;
-      }
-      state.weeks[getWeek()][getDay()] = JSON.parse(JSON.stringify(BASE_DATA.weeks[getWeek()][getDay()]));
-      saveState();
-      renderDayView();
-      toast(`${getDay()} restablecido`);
-    });
-
-    document.getElementById("quickAddForm").addEventListener("submit", e => {
-      e.preventDefault();
-      getDayList().push({
-        muscle: document.getElementById("quickMuscle").value,
-        exercise: document.getElementById("quickName").value.trim(),
-        sets: Math.max(1, Number(document.getElementById("quickSets").value) || 3),
-        reps: Math.max(1, Number(document.getElementById("quickReps").value) || 10),
-        weight: Number(document.getElementById("quickWeight").value) || 0,
-        done: false
-      });
-      document.getElementById("quickName").value = "";
-      saveState();
-      renderDayView();
-      toast("Ejercicio añadido");
-    });
-
-    document.getElementById("copyPrevWeekBtn").addEventListener("click", () => {
-      const w = Number(getWeek());
-      if (w <= 1) return toast("Ya estás en la Semana 1");
-      state.weeks[String(w)] = JSON.parse(JSON.stringify(state.weeks[String(w - 1)]));
-      Object.values(state.weeks[String(w)]).forEach(arr => arr.forEach(x => x.done = false));
-      saveState();
-      renderWeekView();
-      toast(`Copiado de Semana ${w - 1}`);
-    });
-
-    document.getElementById("resetWeekBtn").addEventListener("click", () => {
-      const btn = document.getElementById("resetWeekBtn");
-      if (!confirmArmed.resetWeek) {
-        confirmArmed.resetWeek = true;
-        btn.textContent = "¿Confirmar?";
-        setTimeout(() => { confirmArmed.resetWeek = false; btn.textContent = "Restablecer plantilla"; }, 2400);
-        return;
-      }
-      state.weeks[getWeek()] = JSON.parse(JSON.stringify(BASE_DATA.weeks[getWeek()]));
-      saveState();
-      renderWeekView();
-      toast("Semana restablecida");
-    });
-
-    document.getElementById("customLibForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const m = document.getElementById("libMuscleSelect").value;
-      const name = document.getElementById("libExerciseInput").value.trim();
-      if (!state.exercises[m]) state.exercises[m] = [];
-      if (!state.exercises[m].includes(name)) state.exercises[m].push(name);
-      document.getElementById("libExerciseInput").value = "";
-      saveState();
-      populateSelectors();
-      toast(`Añadido a ${m}`);
-    });
-
-    document.getElementById("prevMonthBtn").addEventListener("click", () => {
-      viewMonth--;
-      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
-      renderMonthView();
-    });
-    document.getElementById("nextMonthBtn").addEventListener("click", () => {
-      viewMonth++;
-      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
-      renderMonthView();
-    });
-
-    document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "fit3d-planner-2026.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-    document.getElementById("importJsonBtn").addEventListener("click", () => document.getElementById("importFileInput").click());
-    document.getElementById("importFileInput").addEventListener("change", e => {
+    document.getElementById("studioPhotoInput").addEventListener("change", e => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
+        photoLayer.src = reader.result;
+        photoEnabled = true;
+        applyPhotoState();
         try {
-          state = JSON.parse(reader.result);
-          saveState();
-          populateSelectors();
-          switchView(currentView);
-          toast("JSON importado");
-        } catch (err) { toast("JSON no válido"); }
+          localStorage.setItem(PHOTO_KEY, reader.result);
+          toast("Foto Studio guardada en tu navegador");
+        } catch (err) {
+          toast("Foto cargada (demasiado grande para localStorage)");
+        }
       };
-      reader.readAsText(file);
+      reader.readAsDataURL(file);
     });
 
-    window.addEventListener("load", () => {
-      populateSelectors();
-      renderDayView();
+    photoToggleBtn.addEventListener("click", () => {
+      if (!photoLayer.getAttribute("src")) {
+        document.getElementById("studioPhotoInput").click();
+        return;
+      }
+      photoEnabled = !photoEnabled;
+      applyPhotoState();
     });
+    photoOpacitySlider.addEventListener("input", applyPhotoState);
+
+    // Events
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
+      day = b.dataset.day; selectedMuscle = null; render();
+    }));
+    document.getElementById("monthSelect").addEventListener("change", e => { month = e.target.value; render(); });
+    document.getElementById("weekSelect").addEventListener("change", e => { week = e.target.value; render(); });
+    document.getElementById("clearFilterBadge").addEventListener("click", () => { selectedMuscle = null; render(); });
+
+    // Habits
+    document.getElementById("waterCard").addEventListener("click", e => {
+      if (e.target.id === "waterMinusBtn") return;
+      db.habits.water = Math.min(20, db.habits.water + 1);
+      saveDB(); render();
+    });
+    document.getElementById("waterMinusBtn").addEventListener("click", e => {
+      e.stopPropagation();
+      db.habits.water = Math.max(0, db.habits.water - 1);
+      saveDB(); render();
+    });
+    document.getElementById("proteinCard").addEventListener("click", e => {
+      db.habits.protein = Math.max(0, db.habits.protein + (e.shiftKey ? -5 : 5));
+      saveDB(); render();
+    });
+    document.getElementById("stepsCard").addEventListener("click", () => {
+      db.habits.steps += 250;
+      saveDB(); render();
+    });
+
+    // Muscle tooltip & click-to-filter
+    const tooltip = document.getElementById("muscleTooltip");
+    document.querySelectorAll(".muscle-part").forEach(el => {
+      el.addEventListener("mousemove", e => {
+        const m = el.dataset.muscle;
+        const cnt = getList().filter(x => x.muscle === m).length;
+        document.getElementById("tooltipName").textContent = m;
+        document.getElementById("tooltipMeta").textContent = `${cnt} ejercicio(s) hoy · clic para filtrar`;
+        tooltip.style.left = `${e.clientX}px`;
+        tooltip.style.top = `${e.clientY}px`;
+        tooltip.style.opacity = "1";
+      });
+      el.addEventListener("mouseleave", () => { tooltip.style.opacity = "0"; });
+      el.addEventListener("click", () => {
+        const m = el.dataset.muscle;
+        selectedMuscle = selectedMuscle === m ? null : m;
+        render();
+        toast(selectedMuscle ? `Filtrando por ${m}` : "Filtro limpiado");
+      });
+    });
+
+    // Rest Timer
+    const timerSlider = document.getElementById("timerSlider");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const timerToggleBtn = document.getElementById("timerToggleBtn");
+
+    function drawTimer() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      timerDisplay.textContent = `${m}:${s}`;
+      timerSlider.value = Math.min(120, Math.max(60, timerSeconds));
+    }
+    function stopTimer() {
+      timerRunning = false;
+      clearInterval(timerInterval);
+      timerToggleBtn.textContent = "Start";
+    }
+    timerToggleBtn.addEventListener("click", () => {
+      if (timerRunning) { stopTimer(); return; }
+      if (timerSeconds <= 0) timerSeconds = 90;
+      timerRunning = true;
+      timerToggleBtn.textContent = "Pause";
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        drawTimer();
+        if (timerSeconds <= 0) {
+          stopTimer();
+          toast("¡Tiempo de descanso terminado!");
+        }
+      }, 1000);
+    });
+    document.getElementById("timerResetBtn").addEventListener("click", () => { stopTimer(); timerSeconds = 90; drawTimer(); });
+    timerSlider.addEventListener("input", e => { stopTimer(); timerSeconds = Number(e.target.value); drawTimer(); });
+    document.querySelectorAll(".preset-btn").forEach(b => b.addEventListener("click", () => {
+      stopTimer(); timerSeconds = Number(b.dataset.preset); drawTimer();
+    }));
+
+    // Plan Tomorrow Modal
+    const planModal = document.getElementById("planModal");
+    const closePlanModal = () => { planModal.classList.add("hidden"); planModal.classList.remove("flex"); };
+    document.getElementById("planTomorrowBtn").addEventListener("click", () => {
+      document.getElementById("modalDaySelect").value = day;
+      planModal.classList.remove("hidden");
+      planModal.classList.add("flex");
+    });
+    document.getElementById("closeModalBtn").addEventListener("click", closePlanModal);
+    document.getElementById("cancelModalBtn").addEventListener("click", closePlanModal);
+    document.getElementById("addExerciseForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const targetDay = document.getElementById("modalDaySelect").value;
+      db.months[month].weeks[week][targetDay] = db.months[month].weeks[week][targetDay] || [];
+      db.months[month].weeks[week][targetDay].push({
+        muscle: document.getElementById("modalMuscleSelect").value,
+        exercise: document.getElementById("modalNameInput").value.trim(),
+        sets: document.getElementById("modalSetsInput").value || "3",
+        reps: document.getElementById("modalRepsInput").value || "10",
+        weight: document.getElementById("modalWeightInput").value || "0",
+        seconds: "", rest: "", minutes: "", done: false, autofilledFrom: ""
+      });
+      document.getElementById("modalNameInput").value = "";
+      day = targetDay;
+      saveDB(); render(); closePlanModal();
+      toast(`Ejercicio añadido a ${targetDay}`);
+    });
+
+    // JSON Export / Import (preserves full backup structure)
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "rutina-chico-4d-backup-2026-12_2.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("Backup JSON exportado");
+    });
+    document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());
+    document.getElementById("importFile").addEventListener("change", e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          db = { ...db, ...parsed };
+          db.habits = db.habits || { water: 6, waterGoal: 8, protein: 145, proteinGoal: 165, steps: 8420 };
+          saveDB(); render();
+          toast("Backup JSON importado");
+        } catch (err) {
+          toast("Error: JSON inválido");
+        }
+      };
+      r.readAsText(f);
+    });
+
+    drawTimer();
+    render();
   </script>
 </body>
 </html>
