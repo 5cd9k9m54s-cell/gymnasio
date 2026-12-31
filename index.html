@@ -168,6 +168,24 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .hidden { display: none !important; }
+
+  .goal-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+    background: rgba(5, 150, 105, 0.16); color: #047857;
+    border: 1px solid rgba(5, 150, 105, 0.35);
+    animation: goalPop .38s cubic-bezier(.22,1.35,.36,1);
+  }
+  @keyframes goalPop {
+    0% { transform: scale(0.75); opacity: 0; }
+    65% { transform: scale(1.12); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .steps-card-done {
+    border-color: rgba(5, 150, 105, 0.45) !important;
+    box-shadow: 0 12px 28px rgba(5, 150, 105, 0.12), inset 0 1px 0 rgba(255,255,255,0.95) !important;
+  }
+
 </style>
 </head>
 <body>
@@ -213,7 +231,7 @@
           <div id="dayWorkoutList"></div>
         </div>
         <div class="card">
-          <div class="card-head"><h2 class="card-title">Pasos diarios</h2><span class="card-sub" id="stepsDateLabel">Día --</span></div>
+          <div class="card-head"><h2 class="card-title">Pasos diarios</h2><div style="display:flex;align-items:center;gap:6px;"><span id="stepsGoalBadge"></span><span class="card-sub" id="stepsDateLabel">Día --</span></div></div>
           <div class="steps-row"><div class="steps-big" id="stepsValueDisplay">0</div><div class="card-sub" id="stepsGoalDisplay">/ 8.000 pasos</div></div>
           <div class="progress"><div id="stepsBar" style="width:0%"></div></div>
           <div class="steps-grid">
@@ -257,7 +275,7 @@
     <div class="field"><label>Sesión precargada</label><select id="modalSession"><option value="">Descanso</option><option value="D1">Día 1</option><option value="D2">Día 2</option><option value="D3">Día 3</option><option value="D4">Día 4</option></select></div>
     <div class="field"><label>Semana</label><select id="modalWeek"><option value="1">Semana 1</option><option value="2">Semana 2</option><option value="3">Semana 3</option><option value="4">Semana 4</option></select></div>
     <label style="display:flex; align-items:center; gap:8px; margin-bottom:14px; font-weight:700; font-size:0.85rem;"><input type="checkbox" id="modalDone" /> Sesión completada</label>
-    <div style="display:flex; justify-content:flex-end; gap:8px;"><button class="btn" onclick="closeDayModal()">Cancelar</button><button class="btn btn-primary" onclick="saveDayModal()">Guardar</button></div>
+    <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;"><button class="btn btn-danger" onclick="clearAndShiftDay()">Quitar y correr</button><div style="display:flex;gap:8px;"><button class="btn" onclick="closeDayModal()">Cancelar</button><button class="btn btn-primary" onclick="saveDayModal()">Guardar</button></div></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -275,18 +293,43 @@ function playDropSound() {
     if (!audioCtx) audioCtx = new Ctx();
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(1480, now + 0.085);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.14, now + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.19);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + 0.21);
+
+    const osc1 = audioCtx.createOscillator();
+    const filter1 = audioCtx.createBiquadFilter();
+    const gain1 = audioCtx.createGain();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(240, now);
+    osc1.frequency.exponentialRampToValueAtTime(590, now + 0.075);
+    filter1.type = 'bandpass';
+    filter1.frequency.setValueAtTime(620, now);
+    filter1.Q.setValueAtTime(3.2, now);
+    gain1.gain.setValueAtTime(0.001, now);
+    gain1.gain.linearRampToValueAtTime(0.22, now + 0.014);
+    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc1.connect(filter1);
+    filter1.connect(gain1);
+    gain1.connect(audioCtx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.12);
+
+    const osc2 = audioCtx.createOscillator();
+    const filter2 = audioCtx.createBiquadFilter();
+    const gain2 = audioCtx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(460, now + 0.082);
+    osc2.frequency.exponentialRampToValueAtTime(1180, now + 0.165);
+    filter2.type = 'bandpass';
+    filter2.frequency.setValueAtTime(1150, now + 0.082);
+    filter2.Q.setValueAtTime(4.0, now + 0.082);
+    gain2.gain.setValueAtTime(0.0001, now);
+    gain2.gain.setValueAtTime(0.001, now + 0.082);
+    gain2.gain.linearRampToValueAtTime(0.18, now + 0.096);
+    gain2.gain.exponentialRampToValueAtTime(0.0008, now + 0.24);
+    osc2.connect(filter2);
+    filter2.connect(gain2);
+    gain2.connect(audioCtx.destination);
+    osc2.start(now + 0.082);
+    osc2.stop(now + 0.25);
   } catch (e) {}
 }
 
@@ -314,7 +357,7 @@ function ensureMonth(mk=monthKey()){
   if(!state.months[mk].steps)state.months[mk].steps={};return state.months[mk];
 }
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}const b=document.getElementById("saveBadge");b.textContent="Guardado ✓";playDropSound();setTimeout(()=>b.textContent="Guardado",900);}
-function switchTab(tab){document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));["dashboard","rutina","biblioteca"].forEach(id=>document.getElementById("tab-"+id).classList.toggle("hidden",id!==tab));
+function switchTab(tab){document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));["dashboard","rutina","biblioteca"].forEach(id=>document.getElementById("tab-"+id).classList.toggle("hidden",id!==tab));render();}
 let soundEnabled = true;
 const _origPlayDrop = playDropSound;
 playDropSound = function() { if (soundEnabled) _origPlayDrop(); };
@@ -322,10 +365,8 @@ function toggleSound() {
   soundEnabled = !soundEnabled;
   const btn = document.getElementById("soundBtn");
   if (btn) btn.textContent = soundEnabled ? "💧 On" : "🔇 Off";
-  toast(soundEnabled ? "Sonido de gota activado" : "Sonido silenciado");
+  toast(soundEnabled ? "Glup activado" : "Sonido silenciado");
 }
-
-render();}
 function changeMonth(delta){curDate=new Date(curDate.getFullYear(),curDate.getMonth()+delta,1);selectedDay=1;render();}
 function render(){
   const m=ensureMonth(),dim=new Date(curDate.getFullYear(),curDate.getMonth()+1,0).getDate();
@@ -360,25 +401,89 @@ function renderDayWorkout(m){
   }).join("")||`<div class="card-sub">Sin ejercicios.</div>`;
 }
 function toggleDaySlot(w,dId,idx,checked){const m=ensureMonth();if(m.weeks[w]&&m.weeks[w][dId]&&m.weeks[w][dId][idx]){m.weeks[w][dId][idx].done=checked;if(checked)playDropSound();save();render();}}
+let celebratedGoals = {};
 function renderSteps(m){
   const goal=state.stepGoal||8000,val=Number(m.steps[selectedDay]||0),pct=Math.min(100,Math.round((val/goal)*100));
+  const done=val>=goal && goal>0;
+  const key=`${monthKey()}-${selectedDay}`;
+  const card=document.getElementById("stepsValueDisplay").closest(".card");
+  if(card) card.classList.toggle("steps-card-done", done);
   document.getElementById("stepsDateLabel").textContent=`Día ${selectedDay}`;
   document.getElementById("stepsValueDisplay").textContent=val.toLocaleString("es-ES");
   document.getElementById("stepsGoalDisplay").textContent=`/ ${goal.toLocaleString("es-ES")} pasos`;
   document.getElementById("stepsBar").style.width=`${pct}%`;
+  document.getElementById("stepsGoalBadge").innerHTML=done?`<span class="goal-badge">✅ 👏 Objetivo cumplido</span>`:"";
   document.getElementById("stepsInput").value=val||"";document.getElementById("stepsGoalInput").value=goal;
+  if(done && !celebratedGoals[key]){
+    celebratedGoals[key]=true;
+    playDropSound();
+    toast("👏 ✅ ¡Objetivo diario de pasos completado!");
+  } else if(!done){
+    delete celebratedGoals[key];
+  }
 }
 function onStepsChange(){ensureMonth().steps[selectedDay]=Math.max(0,Number(document.getElementById("stepsInput").value||0));save();renderSteps(ensureMonth());}
 function onGoalChange(){state.stepGoal=Math.max(500,Number(document.getElementById("stepsGoalInput").value||8000));save();renderSteps(ensureMonth());}
 function addSteps(n){const m=ensureMonth();m.steps[selectedDay]=(Number(m.steps[selectedDay]||0))+n;save();renderSteps(m);toast(`+${n.toLocaleString("es-ES")} pasos`);}
 function openDayModal(day){modalDay=day;const info=ensureMonth().calendar[day]||{};document.getElementById("modalTitle").textContent=`Día ${day}`;document.getElementById("modalSession").value=info.session||"";document.getElementById("modalWeek").value=info.week||1;document.getElementById("modalDone").checked=Boolean(info.done);document.getElementById("dayModal").style.display="flex";}
 function closeDayModal(){document.getElementById("dayModal").style.display="none";}
-function saveDayModal(){const m=ensureMonth(),sess=document.getElementById("modalSession").value;if(!sess)delete m.calendar[modalDay];else m.calendar[modalDay]={session:sess,week:Number(document.getElementById("modalWeek").value),done:document.getElementById("modalDone").checked};save();closeDayModal();render();}
+function clearAndShiftDay(){document.getElementById("modalSession").value="";saveDayModal();}
+const CYCLE_ORDER = [
+  {week:1,session:"D1"},{week:1,session:"D2"},{week:1,session:"D3"},{week:1,session:"D4"},
+  {week:2,session:"D1"},{week:2,session:"D2"},{week:2,session:"D3"},{week:2,session:"D4"},
+  {week:3,session:"D1"},{week:3,session:"D2"},{week:3,session:"D3"},{week:3,session:"D4"},
+  {week:4,session:"D1"},{week:4,session:"D2"},{week:4,session:"D3"},{week:4,session:"D4"}
+];
+function compactCalendarFrom(m, removedDay){
+  const days = Object.keys(m.calendar).map(Number).filter(d=>d>removedDay && m.calendar[d] && m.calendar[d].session).sort((a,b)=>a-b);
+  if(!days.length) return;
+  const prevInfo = m.calendar[days[0]-1];
+  let idx = 0;
+  if(prevInfo && prevInfo.session){
+    const found = CYCLE_ORDER.findIndex(x=>x.week===Number(prevInfo.week||1) && x.session===prevInfo.session);
+    if(found!==-1) idx = (found + 1) % CYCLE_ORDER.length;
+  }
+  for(const d of days){
+    const target = CYCLE_ORDER[idx % CYCLE_ORDER.length];
+    const oldDone = Boolean(m.calendar[d] && m.calendar[d].done);
+    m.calendar[d] = {session: target.session, week: target.week, done: oldDone};
+    idx++;
+  }
+}
+function saveDayModal(){
+  const m=ensureMonth(),sess=document.getElementById("modalSession").value;
+  if(!sess){
+    delete m.calendar[modalDay];
+    compactCalendarFrom(m, modalDay);
+    toast("Sesión borrada y calendario reordenado");
+  } else {
+    m.calendar[modalDay]={session:sess,week:Number(document.getElementById("modalWeek").value),done:document.getElementById("modalDone").checked};
+  }
+  save();closeDayModal();render();
+}
+let copiedRoutine = null;
+function copyRoutine(){
+  const m=ensureMonth();
+  const slots=(m.weeks[activeWeek]&&m.weeks[activeWeek][activeDay])||[];
+  copiedRoutine={fromWeek:activeWeek,fromDay:activeDay,slots:JSON.parse(JSON.stringify(slots))};
+  playDropSound();
+  toast(`Copiado S${activeWeek} · ${activeDay} (${slots.length} ej.)`);
+  render();
+}
+function pasteRoutine(){
+  if(!copiedRoutine)return toast("Primero copia un día");
+  const m=ensureMonth();
+  m.weeks[activeWeek][activeDay]=JSON.parse(JSON.stringify(copiedRoutine.slots)).map(s=>Object.assign({},s,{done:false}));
+  save();
+  render();
+  toast(`Pegado en S${activeWeek} · ${activeDay}`);
+}
 function renderRoutine(m){
   document.getElementById("weekPills").innerHTML=[1,2,3,4].map(w=>`<button class="pill ${w===activeWeek?"active":""}" onclick="activeWeek=${w};render();">Semana ${w}</button>`).join("");
   document.getElementById("dayPills").innerHTML=DAYS.map(d=>`<button class="pill ${d.id===activeDay?"active":""}" onclick="activeDay='${d.id}';render();">${d.label}</button>`).join("");
   const slots=m.weeks[activeWeek][activeDay]||[],muscles=Object.keys(state.exercises);
-  document.getElementById("routineCard").innerHTML=`<div class="card-head"><h2 class="card-title">Semana ${activeWeek} · ${activeDay}</h2><button class="btn btn-primary" onclick="addSlot()">+ Ejercicio</button></div>`+
+  const pasteLabel=copiedRoutine?`Pegar (S${copiedRoutine.fromWeek}·${copiedRoutine.fromDay})`:"Pegar";
+  document.getElementById("routineCard").innerHTML=`<div class="card-head"><h2 class="card-title">Semana ${activeWeek} · ${activeDay}</h2><div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn" onclick="copyRoutine()">Copiar</button><button class="btn" onclick="pasteRoutine()" ${copiedRoutine?"":"style='opacity:.55'"}>${pasteLabel}</button><button class="btn btn-primary" onclick="addSlot()">+ Ejercicio</button></div></div>`+
     slots.map((s,i)=>{const exList=state.exercises[s.muscle]||[];return `<div class="slot ${s.done?"done":""}"><div class="slot-top"><select onchange="chgMuscle(${i},this.value)">${muscles.map(mu=>`<option value="${mu}" ${mu===s.muscle?"selected":""}>${mu}</option>`).join("")}</select><select onchange="chgEx(${i},this.value)">${exList.map(ex=>`<option value="${ex}" ${ex===s.exercise?"selected":""}>${ex}</option>`).join("")}</select><button class="btn btn-danger" onclick="delSlot(${i})">🗑</button></div><div class="slot-bot"><div><label>Series</label><input type="number" value="${s.sets}" oninput="updSlot(${i},'sets',this.value)" /></div><div><label>Reps</label><input type="number" value="${s.reps}" oninput="updSlot(${i},'reps',this.value)" /></div><div><label>Peso (kg)</label><div class="w-ctrl"><button class="step" onclick="stepW(${i},-1)">−</button><input type="number" step="0.5" value="${s.weight}" oninput="updSlot(${i},'weight',this.value)" /><button class="step" onclick="stepW(${i},1)">+</button></div></div><label style="display:flex;flex-direction:column;align-items:center;font-size:0.68rem;font-weight:700;color:var(--muted);"><input type="checkbox" class="ex-check" ${s.done?"checked":""} onchange="updSlot(${i},'done',this.checked)" />Hecho</label></div></div>`;}).join("");
 }
 function addSlot(){const mu=Object.keys(state.exercises)[0]||"Pecho";ensureMonth().weeks[activeWeek][activeDay].push({muscle:mu,exercise:(state.exercises[mu]||[""])[0],sets:"3",reps:"10",weight:"",seconds:"",minutes:"",done:false});save();render();}
