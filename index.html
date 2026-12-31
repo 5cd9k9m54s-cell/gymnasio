@@ -3,38 +3,25 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Bento Dashboard • Rutina 4 Días</title>
+<title>Bento Dashboard • 4 Días</title>
 <style>
   :root {
-    --bg-a: #f4f7fb;
-    --bg-b: #ebf2f7;
-    --bg-c: #f4f1fa;
-    --glass: rgba(255, 255, 255, 0.72);
-    --glass-strong: rgba(255, 255, 255, 0.92);
-    --border: rgba(255, 255, 255, 0.88);
+    --bg-a: #f4f7fb; --bg-b: #ebf2f7; --bg-c: #f4f1fa;
+    --glass: rgba(255, 255, 255, 0.74); --border: rgba(255, 255, 255, 0.9);
     --border-subtle: rgba(15, 23, 42, 0.08);
-    --neu-light: rgba(255, 255, 255, 0.95);
-    --neu-dark: rgba(15, 23, 42, 0.09);
-    --shadow: 0 12px 30px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    --neu-btn: 5px 5px 12px var(--neu-dark), -5px -5px 12px var(--neu-light);
-    --neu-btn-active: inset 3px 3px 8px rgba(15, 23, 42, 0.14), inset -3px -3px 8px rgba(255, 255, 255, 0.9);
-    --text: #0f172a;
-    --text-2: #334155;
-    --muted: #64748b;
-    --accent: #0284c7;
-    --green: #059669;
-    --green-soft: rgba(5, 150, 105, 0.14);
-    --accent-soft: rgba(2, 132, 199, 0.12);
-    --red: #dc2626;
-    --radius: 24px;
+    --neu-light: rgba(255, 255, 255, 0.96); --neu-dark: rgba(15, 23, 42, 0.09);
+    --shadow: 0 12px 28px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    --neu-btn: 4px 4px 10px var(--neu-dark), -4px -4px 10px var(--neu-light);
+    --neu-btn-active: inset 3px 3px 7px rgba(15, 23, 42, 0.14), inset -3px -3px 7px rgba(255, 255, 255, 0.9);
+    --text: #0f172a; --text-2: #334155; --muted: #64748b;
+    --accent: #0284c7; --green: #059669; --green-soft: rgba(5, 150, 105, 0.14);
+    --accent-soft: rgba(2, 132, 199, 0.12); --red: #dc2626; --radius: 22px;
   }
-
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0;
+  *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-    color: var(--text);
-    min-height: 100vh;
+    color: var(--text); min-height: 100vh;
     background:
       radial-gradient(circle at 12% 8%, rgba(125, 211, 252, 0.42) 0%, transparent 42%),
       radial-gradient(circle at 88% 12%, rgba(110, 231, 183, 0.34) 0%, transparent 40%),
@@ -42,206 +29,165 @@
       linear-gradient(155deg, var(--bg-a), var(--bg-b), var(--bg-c));
     background-attachment: fixed;
   }
-
   header {
     position: sticky; top: 0; z-index: 20;
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid var(--border);
-    padding: 12px 18px;
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border); padding: 10px 14px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; width: 100%;
   }
-  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .brand h1 {
-    margin: 0; font-size: 1.06rem; font-weight: 800; letter-spacing: -0.02em;
-    background: linear-gradient(90deg, #0369a1, #059669);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #0369a1, #059669); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    white-space: nowrap;
   }
-  .badge {
-    font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-    background: var(--green-soft); color: var(--green);
-  }
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-  button, select, input { font-family: inherit; }
+  .badge { font-size: 0.7rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--green-soft); color: var(--green); flex-shrink: 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button, select, input { font-family: inherit; max-width: 100%; min-width: 0; }
   .btn {
-    background: #eef2f7; color: var(--text); border: 1px solid rgba(255,255,255,0.8);
-    padding: 8px 13px; min-height: 38px; border-radius: 13px; cursor: pointer;
-    font-weight: 700; font-size: 0.82rem; box-shadow: var(--neu-btn);
-    display: inline-flex; align-items: center; gap: 6px; transition: transform .12s ease;
+    background: #eef2f7; color: var(--text); border: 1px solid rgba(255,255,255,0.85);
+    padding: 7px 11px; min-height: 36px; border-radius: 12px; cursor: pointer;
+    font-weight: 700; font-size: 0.78rem; box-shadow: var(--neu-btn);
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
   }
   .btn:active { box-shadow: var(--neu-btn-active); transform: scale(0.97); }
-  .btn-primary {
-    background: linear-gradient(135deg, #0284c7, #059669); color: #fff; border: none;
-  }
+  .btn-primary { background: linear-gradient(135deg, #0284c7, #059669); color: #fff; border: none; }
   .btn-danger { color: var(--red); }
-
   .nav {
-    display: flex; gap: 10px; padding: 10px 18px;
-    background: rgba(255,255,255,0.52); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border-subtle); overflow-x: auto;
+    display: flex; gap: 8px; padding: 10px 14px;
+    background: rgba(255,255,255,0.56); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle); overflow-x: auto; width: 100%;
   }
   .tab {
-    background: #eef2f7; border: 1px solid rgba(255,255,255,0.75); color: var(--muted);
-    padding: 8px 16px; min-height: 38px; border-radius: 999px; cursor: pointer;
-    font-weight: 700; font-size: 0.85rem; box-shadow: var(--neu-btn); white-space: nowrap;
+    background: #eef2f7; border: 1px solid rgba(255,255,255,0.8); color: var(--muted);
+    padding: 7px 14px; min-height: 36px; border-radius: 999px; cursor: pointer;
+    font-weight: 700; font-size: 0.82rem; box-shadow: var(--neu-btn); white-space: nowrap; flex-shrink: 0;
   }
   .tab.active { color: var(--accent); box-shadow: var(--neu-btn-active); }
-
-  .wrap { max-width: 1240px; margin: 0 auto; padding: 18px 18px 60px; }
-
+  .wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding: 14px 14px 64px; }
   .month-bar {
-    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
     background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--border);
-    box-shadow: var(--shadow); border-radius: var(--radius); padding: 12px 18px; margin-bottom: 16px;
+    box-shadow: var(--shadow); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; width: 100%;
   }
-  .month-nav { display: flex; align-items: center; gap: 10px; }
-  .month-title { font-weight: 800; font-size: 1.05rem; min-width: 165px; text-align: center; text-transform: capitalize; }
-
-  /* Bento Grid */
-  .bento {
-    display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px;
-  }
-  .span-4 { grid-column: span 4; }
-  .span-5 { grid-column: span 5; }
-  .span-6 { grid-column: span 6; }
-  .span-7 { grid-column: span 7; }
-  .span-8 { grid-column: span 8; }
-  .span-12 { grid-column: span 12; }
-  @media (max-width: 960px) {
-    .span-4, .span-5, .span-6, .span-7, .span-8 { grid-column: span 12; }
-  }
-
+  .month-nav { display: flex; align-items: center; gap: 8px; }
+  .month-title { font-weight: 800; font-size: 1rem; min-width: 145px; text-align: center; text-transform: capitalize; }
+  .bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; width: 100%; }
+  .span-5 { grid-column: span 5; min-width: 0; }
+  .span-6 { grid-column: span 6; min-width: 0; }
+  .span-7 { grid-column: span 7; min-width: 0; }
+  @media (max-width: 960px) { .span-5, .span-6, .span-7 { grid-column: span 12; } }
   .card {
     background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
     border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: var(--radius);
-    padding: 18px;
+    padding: 15px; width: 100%; min-width: 0; overflow: hidden;
   }
-  .card-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    margin-bottom: 12px; flex-wrap: wrap;
-  }
-  .card-title { margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: -0.01em; }
-  .card-sub { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-
-  /* Calendar */
-  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-  .cal-dow { text-align: center; font-size: 0.72rem; font-weight: 800; color: var(--muted); padding-bottom: 4px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .card-title { margin: 0; font-size: 0.98rem; font-weight: 800; }
+  .card-sub { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; width: 100%; }
+  .cal-dow { text-align: center; font-size: 0.7rem; font-weight: 800; color: var(--muted); padding-bottom: 4px; }
   .cal-cell {
-    min-height: 68px; border-radius: 15px; padding: 6px; cursor: pointer;
-    background: rgba(255,255,255,0.72); border: 1px solid var(--border);
-    display: flex; flex-direction: column; justify-content: space-between;
-    transition: transform .12s ease, border-color .15s ease;
+    min-height: 60px; min-width: 0; border-radius: 12px; padding: 4px; cursor: pointer;
+    background: rgba(255,255,255,0.75); border: 1px solid var(--border);
+    display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
   }
-  .cal-cell:hover { border-color: rgba(2,132,199,0.5); background: #fff; transform: translateY(-1px); }
   .cal-cell.empty { background: transparent; border-color: transparent; cursor: default; }
   .cal-cell.selected { border: 2px solid var(--accent); background: #fff; }
   .cal-cell.done { background: rgba(236,253,245,0.92); border-color: rgba(5,150,105,0.38); }
-  .cal-num { font-size: 0.78rem; font-weight: 800; color: var(--text-2); }
+  .cal-num { font-size: 0.74rem; font-weight: 800; color: var(--text-2); }
   .cal-pill {
-    font-size: 0.65rem; font-weight: 800; padding: 2px 6px; border-radius: 7px;
+    font-size: 0.58rem; font-weight: 800; padding: 2px 4px; border-radius: 6px;
     background: var(--accent-soft); color: #0369a1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .cal-cell.done .cal-pill { background: rgba(5,150,105,0.18); color: #047857; }
-
-  /* Today Workout Card */
   .ex-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 10px 12px; border-radius: 15px; margin-bottom: 8px;
-    background: rgba(255,255,255,0.78); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 11px; border-radius: 14px; margin-bottom: 7px;
+    background: rgba(255,255,255,0.8); border: 1px solid var(--border); min-width: 0;
   }
   .ex-item.done { background: rgba(236,253,245,0.85); border-color: rgba(5,150,105,0.3); }
-  .ex-name { font-weight: 700; font-size: 0.88rem; }
-  .ex-meta { font-size: 0.75rem; color: var(--muted); }
-  .ex-check { width: 24px; height: 24px; accent-color: var(--green); cursor: pointer; flex-shrink: 0; }
-
-  /* Steps Card */
-  .steps-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
-  .steps-big { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; }
-  .progress {
-    width: 100%; height: 12px; border-radius: 999px; overflow: hidden;
-    background: rgba(15,23,42,0.08); box-shadow: inset 2px 2px 5px rgba(15,23,42,0.1);
-  }
-  .progress > div {
-    height: 100%; border-radius: 999px;
-    background: linear-gradient(90deg, #0284c7, #059669); transition: width .25s ease;
-  }
-  input[type="number"], select {
-    background: rgba(255,255,255,0.94); border: 1px solid var(--border-subtle);
+  .ex-name { font-weight: 700; font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; }
+  .ex-meta { font-size: 0.72rem; color: var(--muted); }
+  .ex-check { width: 22px; height: 22px; accent-color: var(--green); cursor: pointer; flex-shrink: 0; }
+  .steps-row { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-bottom: 8px; }
+  .steps-big { font-size: 1.55rem; font-weight: 800; }
+  .progress { width: 100%; height: 11px; border-radius: 999px; overflow: hidden; background: rgba(15,23,42,0.08); box-shadow: inset 2px 2px 5px rgba(15,23,42,0.1); }
+  .progress > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0284c7, #059669); transition: width .25s ease; }
+  .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; margin-top: 10px; }
+  @media (max-width: 460px) { .steps-grid { grid-template-columns: 1fr 1fr; } .steps-grid button { grid-column: 1 / -1; } }
+  input[type="number"], input[type="text"], select {
+    width: 100%; min-width: 0; background: rgba(255,255,255,0.95); border: 1px solid var(--border-subtle);
     border-radius: 12px; padding: 8px 10px; min-height: 38px; color: var(--text);
-    box-shadow: inset 2px 2px 5px rgba(15,23,42,0.05); outline: none;
+    box-shadow: inset 2px 2px 5px rgba(15,23,42,0.05); outline: none; font-size: 0.86rem;
   }
-
-  /* Routine Tab */
-  .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .pills { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
   .pill {
-    padding: 8px 15px; border-radius: 999px; border: 1px solid var(--border);
-    background: #eef2f7; color: var(--text-2); font-weight: 700; cursor: pointer; box-shadow: var(--neu-btn);
+    padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border);
+    background: #eef2f7; color: var(--text-2); font-weight: 700; font-size: 0.8rem;
+    cursor: pointer; box-shadow: var(--neu-btn);
   }
   .pill.active { background: linear-gradient(135deg, #0284c7, #059669); color: #fff; border: none; }
   .slot {
-    background: rgba(255,255,255,0.82); border: 1px solid var(--border); border-radius: 18px;
-    padding: 12px; margin-bottom: 10px;
+    background: rgba(255,255,255,0.84); border: 1px solid var(--border); border-radius: 18px;
+    padding: 12px; margin-bottom: 10px; width: 100%; min-width: 0;
   }
-  .slot.done { background: rgba(236,253,245,0.85); border-color: rgba(5,150,105,0.3); }
-  .slot-top { display: grid; grid-template-columns: 140px 1fr auto; gap: 8px; margin-bottom: 8px; }
-  .slot-bot { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 8px; align-items: end; }
-  .slot-bot label { display: block; font-size: 0.7rem; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
-  .w-ctrl { display: flex; gap: 4px; align-items: center; }
-  .w-ctrl input { width: 100%; text-align: center; font-weight: 700; }
+  .slot.done { background: rgba(236,253,245,0.86); border-color: rgba(5,150,105,0.3); }
+  .slot-top { display: grid; grid-template-columns: 135px minmax(0, 1fr) auto; gap: 8px; margin-bottom: 8px; align-items: center; }
+  .slot-bot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 8px; align-items: end; }
+  .slot-bot label { display: block; font-size: 0.69rem; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+  .w-ctrl { display: flex; gap: 4px; align-items: center; min-width: 0; }
+  .w-ctrl input { width: 100%; text-align: center; font-weight: 700; padding: 8px 4px; }
   .step {
-    min-width: 34px; height: 38px; border-radius: 10px; border: 1px solid var(--border);
-    background: #eef2f7; font-weight: 800; cursor: pointer; box-shadow: 3px 3px 7px var(--neu-dark), -3px -3px 7px var(--neu-light);
+    min-width: 32px; width: 32px; height: 38px; border-radius: 10px; border: 1px solid var(--border);
+    background: #eef2f7; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    box-shadow: 3px 3px 7px var(--neu-dark), -3px -3px 7px var(--neu-light);
   }
-  @media (max-width: 560px) {
-    .slot-top { grid-template-columns: 1fr auto; }
+  @media (max-width: 600px) {
+    .slot-top { grid-template-columns: minmax(0, 1fr) auto; }
     .slot-top select:nth-child(2) { grid-column: 1 / -1; }
-    .slot-bot { grid-template-columns: 1fr 1fr; }
+    .slot-bot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-
-  /* Modal */
+  .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .ex-chip {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 11px; border-radius: 12px; margin-bottom: 6px;
+    background: rgba(255,255,255,0.82); border: 1px solid var(--border); font-size: 0.84rem;
+  }
   .backdrop {
-    position: fixed; inset: 0; background: rgba(15,23,42,0.32); backdrop-filter: blur(8px);
-    display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    position: fixed; inset: 0; background: rgba(15,23,42,0.34); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; z-index: 50; padding: 14px;
   }
-  .modal {
-    background: rgba(255,255,255,0.96); border: 1px solid var(--border);
-    border-radius: 22px; padding: 20px; width: 100%; max-width: 400px;
-  }
-  .field { margin-bottom: 12px; }
-  .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-  .field input, .field select { width: 100%; }
-
+  .modal { background: rgba(255,255,255,0.97); border: 1px solid var(--border); border-radius: 22px; padding: 18px; width: 100%; max-width: 400px; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
   .toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(16px);
-    background: rgba(15,23,42,0.92); color: #fff; padding: 9px 16px; border-radius: 999px;
-    font-size: 0.82rem; font-weight: 700; opacity: 0; pointer-events: none; transition: all .2s ease; z-index: 70;
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(16px);
+    background: rgba(15,23,42,0.92); color: #fff; padding: 8px 15px; border-radius: 999px;
+    font-size: 0.8rem; font-weight: 700; opacity: 0; pointer-events: none; transition: all .2s ease; z-index: 70;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .hidden { display: none !important; }
 </style>
 </head>
 <body>
-
 <header>
   <div class="brand">
-    <h1>Bento Dashboard • 4 Días</h1>
+    <h1>Bento • 4 Días</h1>
     <span class="badge" id="saveBadge">Guardado</span>
   </div>
   <div class="actions">
-    <button class="btn" onclick="exportJSON()">Exportar JSON</button>
-    <button class="btn" onclick="document.getElementById('importFile').click()">Importar JSON</button>
+    <button class="btn" onclick="exportJSON()">Exportar</button>
+    <button class="btn" onclick="document.getElementById('importFile').click()">Importar</button>
     <input type="file" id="importFile" accept=".json" class="hidden" onchange="importJSON(event)" />
     <button class="btn btn-danger" onclick="resetData()">Reset</button>
   </div>
 </header>
-
 <div class="nav">
-  <button class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')">Bento Dashboard</button>
+  <button class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
   <button class="tab" data-tab="rutina" onclick="switchTab('rutina')">Rutina (S1–S4)</button>
+  <button class="tab" data-tab="biblioteca" onclick="switchTab('biblioteca')">Biblioteca</button>
 </div>
-
 <div class="wrap">
   <div class="month-bar">
     <div class="month-nav">
@@ -249,457 +195,173 @@
       <div class="month-title" id="monthLabel">Diciembre 2026</div>
       <button class="btn" onclick="changeMonth(1)">▶</button>
     </div>
-    <div class="card-sub" id="monthSummary">0 / 16 sesiones</div>
+    <div class="card-sub" id="monthSummary">0 completadas • 0 asignadas</div>
   </div>
-
-  <!-- DASHBOARD BENTO -->
   <section id="tab-dashboard">
     <div class="bento">
-      <!-- Tarjeta 1: Calendario -->
       <div class="card span-7">
-        <div class="card-head">
-          <h2 class="card-title">Calendario</h2>
-          <span class="card-sub">Toca un día para asignar sesión o ver ejercicios</span>
-        </div>
+        <div class="card-head"><h2 class="card-title">Calendario</h2><span class="card-sub">Toca un día · Doble toque para asignar</span></div>
         <div class="cal-grid" id="calendarGrid"></div>
       </div>
-
-      <!-- Columna derecha: Ejercicio del día + Pasos diarios -->
-      <div class="span-5" style="display:flex; flex-direction:column; gap:16px;">
-        <!-- Tarjeta 2: Ejercicio que toca ese día -->
+      <div class="span-5" style="display:flex; flex-direction:column; gap:14px;">
         <div class="card">
           <div class="card-head">
-            <div>
-              <h2 class="card-title" id="dayCardTitle">Sesión del día</h2>
-              <div class="card-sub" id="dayCardSub">Selecciona un día en el calendario</div>
-            </div>
+            <div><h2 class="card-title" id="dayCardTitle">Sesión del día</h2><div class="card-sub" id="dayCardSub">Selecciona un día</div></div>
             <button class="btn" onclick="openDayModal(selectedDay)">Asignar</button>
           </div>
           <div id="dayWorkoutList"></div>
         </div>
-
-        <!-- Tarjeta 3: Pasos diarios (objetivo 8.000 editable) -->
         <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">Pasos diarios</h2>
-            <span class="card-sub" id="stepsDateLabel">Día --</span>
-          </div>
-          <div class="steps-row">
-            <div class="steps-big" id="stepsValueDisplay">0</div>
-            <div class="card-sub" id="stepsGoalDisplay">/ 8.000 pasos</div>
-          </div>
-          <div class="progress" style="margin-bottom:12px;">
-            <div id="stepsBar" style="width:0%"></div>
-          </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:8px; align-items:end;">
-            <div class="field" style="margin:0;">
-              <label>Pasos del día</label>
-              <input type="number" id="stepsInput" min="0" step="100" oninput="onStepsChange()" />
-            </div>
-            <div class="field" style="margin:0;">
-              <label>Objetivo</label>
-              <input type="number" id="stepsGoalInput" min="500" step="500" oninput="onGoalChange()" />
-            </div>
+          <div class="card-head"><h2 class="card-title">Pasos diarios</h2><span class="card-sub" id="stepsDateLabel">Día --</span></div>
+          <div class="steps-row"><div class="steps-big" id="stepsValueDisplay">0</div><div class="card-sub" id="stepsGoalDisplay">/ 8.000 pasos</div></div>
+          <div class="progress"><div id="stepsBar" style="width:0%"></div></div>
+          <div class="steps-grid">
+            <div class="field" style="margin:0;"><label>Pasos</label><input type="number" id="stepsInput" min="0" step="100" oninput="onStepsChange()" /></div>
+            <div class="field" style="margin:0;"><label>Objetivo</label><input type="number" id="stepsGoalInput" min="500" step="500" oninput="onGoalChange()" /></div>
             <button class="btn btn-primary" onclick="addSteps(1000)">+1.000</button>
           </div>
         </div>
       </div>
     </div>
   </section>
-
-  <!-- RUTINA -->
   <section id="tab-rutina" class="hidden">
     <div class="pills" id="weekPills"></div>
     <div class="pills" id="dayPills"></div>
     <div class="card" id="routineCard"></div>
   </section>
+  <section id="tab-biblioteca" class="hidden">
+    <div class="bento" style="margin-bottom:14px;">
+      <div class="card span-6">
+        <div class="card-head"><h2 class="card-title">Nuevo grupo muscular</h2></div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="newMuscleInput" placeholder="Ej. Antebrazo, Trapecio..." />
+          <button class="btn btn-primary" onclick="addMuscle()">+ Músculo</button>
+        </div>
+      </div>
+      <div class="card span-6">
+        <div class="card-head"><h2 class="card-title">Nuevo ejercicio</h2></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="newExMuscle" style="flex:1; min-width:130px;"></select>
+          <input type="text" id="newExName" placeholder="Nombre del ejercicio..." style="flex:1.4; min-width:160px;" />
+          <button class="btn btn-primary" onclick="addExercise()">+ Añadir</button>
+        </div>
+      </div>
+    </div>
+    <div class="lib-grid" id="libraryGrid"></div>
+  </section>
 </div>
-
-<!-- Modal asignar sesión a día -->
 <div class="backdrop" id="dayModal">
   <div class="modal">
     <h3 style="margin:0 0 12px;" id="modalTitle">Día</h3>
-    <div class="field">
-      <label>Sesión precargada</label>
-      <select id="modalSession">
-        <option value="">Descanso</option>
-        <option value="D1">Día 1</option>
-        <option value="D2">Día 2</option>
-        <option value="D3">Día 3</option>
-        <option value="D4">Día 4</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>Semana</label>
-      <select id="modalWeek">
-        <option value="1">Semana 1</option>
-        <option value="2">Semana 2</option>
-        <option value="3">Semana 3</option>
-        <option value="4">Semana 4</option>
-      </select>
-    </div>
-    <label style="display:flex; align-items:center; gap:8px; margin-bottom:14px; font-weight:700; font-size:0.86rem;">
-      <input type="checkbox" id="modalDone" /> Sesión completada
-    </label>
-    <div style="display:flex; justify-content:flex-end; gap:8px;">
-      <button class="btn" onclick="closeDayModal()">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveDayModal()">Guardar</button>
-    </div>
+    <div class="field"><label>Sesión precargada</label><select id="modalSession"><option value="">Descanso</option><option value="D1">Día 1</option><option value="D2">Día 2</option><option value="D3">Día 3</option><option value="D4">Día 4</option></select></div>
+    <div class="field"><label>Semana</label><select id="modalWeek"><option value="1">Semana 1</option><option value="2">Semana 2</option><option value="3">Semana 3</option><option value="4">Semana 4</option></select></div>
+    <label style="display:flex; align-items:center; gap:8px; margin-bottom:14px; font-weight:700; font-size:0.85rem;"><input type="checkbox" id="modalDone" /> Sesión completada</label>
+    <div style="display:flex; justify-content:flex-end; gap:8px;"><button class="btn" onclick="closeDayModal()">Cancelar</button><button class="btn btn-primary" onclick="saveDayModal()">Guardar</button></div>
   </div>
 </div>
-
 <div class="toast" id="toast"></div>
-
 <script>
-const STORAGE_KEY = "fitness_bento_clean_v3";
+const STORAGE_KEY = "fitness_bento_clean_v4";
 const PRELOADED = {"exercises": {"Glúteo": ["Hip Thrust con barra", "Hip Thrust en máquina", "Patada de glúteo en polea", "Abducciones en máquina", "Puente de glúteo con mancuerna", "Pull-through en polea", "Adducion", "Bulgaras"], "Femoral": ["Peso Muerto Rumano con mancuernas", "Peso Muerto Rumano con barra", "Curl femoral tumbado", "Curl femoral sentado", "Buenos días en multipower", "Prensa"], "Cuádriceps": ["Sentadilla en multipower", "Sentadilla libre", "Prensa inclinada 45°", "Zancadas búlgaras con mancuernas", "Extensiones de cuádriceps", "Sentadilla Jaca (Hack Squat)", "Bulgaras", "Zancadas", "Prensa maquina"], "Gemelo": ["Elevación de talones de pie", "Elevación de talones sentado", "Gemelo en prensa"], "Pecho": ["Press inclinado con mancuernas", "Press banca en multipower", "Aperturas en máquina (Peck Deck)", "Press banca plano con barra", "Fondos en paralelas para pecho", "Cruce de poleas", "Press de banca", "Aperturas con mancuernas", "Press plano con mancuerna", "Press plano en maquina", "Aperturas en polea"], "Hombro": ["Press militar con mancuernas", "Elevaciones laterales con mancuernas", "Elevaciones laterales en polea", "Pájaros posteriores en máquina", "Face pull en polea", "Press militar en maquina"], "Tríceps": ["Extensión de tríceps en polea con cuerda", "Extensión tras nuca con mancuerna", "Press francés con barra Z", "Fondos en máquina", "Press frances", "Polea a una mano", "Polea barra recta", "Polea barra V", "Polea cuerda", "Polea trasnuca"], "Espalda": ["Jalón al pecho agarre ancho", "Jalón al pecho agarre neutro", "Remo Gironda en polea baja", "Remo unilateral con mancuerna", "Dominadas pronas o asistidas", "Remo con barra inclinado", "Remo en máquina con apoyo al pecho", "Jalon al pecho", "Jalon al pecho agarre estrecho", "Jalon al pecho peso libre", "Jalon al pecho a una mano peso libre", "Pull over", "Face pull"], "Bíceps": ["Curl alterno con mancuernas", "Curl martillo con mancuernas", "Curl con barra Z", "Curl inclinado con mancuernas", "Curl en polea baja", "Barra Z braquial", "Banco scott maquina", "Barra Z superserie braquial/curl", "Banco scoot"], "Antebrazo": ["Curl de muñeca con barra", "Curl de muñeca inverso con barra", "Curl martillo cruzado / pinza", "Paseo del granjero (Farmer's walk)", "Suspensión en barra (Dead hang)", "Polea"], "Core": ["Plancha abdominal", "Plancha lateral", "Crunch en polea alta", "Elevaciones de piernas colgado", "Dead bug", "Rueda abdominal (Ab wheel)", "Elevaciones de piernas colgada", "Crunch", "Extension lumbar", "Ab crunch maquina"], "Cardio": ["Cinta inclinada (caminar rápido)", "Correr / Cinta", "Bicicleta estática / Spinning", "Elíptica", "Remo ergómetro", "Escaladora (Stairmaster)", "Comba"]}, "profile": {"height": 177, "age": 33, "sex": "male", "activity": 1.55, "goal": "recomp"}, "months": {"2026-12": {"weeks": {"1": {"D1": [{"muscle": "Pecho", "exercise": "Press plano con mancuerna", "sets": "3", "reps": "8", "weight": "32", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Pecho", "exercise": "Press inclinado con mancuernas", "sets": "3", "reps": "8", "weight": "25", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Pecho", "exercise": "Aperturas con mancuernas", "sets": "3", "reps": "12", "weight": "17.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Hombro", "exercise": "Press militar con mancuernas", "sets": "3", "reps": "8", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Hombro", "exercise": "Elevaciones laterales con mancuernas", "sets": "3", "reps": "10", "weight": "12.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Tríceps", "exercise": "Extensión tras nuca con mancuerna", "sets": "3", "reps": "10", "weight": "12.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Tríceps", "exercise": "Press frances", "sets": "3", "reps": "10", "weight": "10", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}], "D2": [{"muscle": "Espalda", "exercise": "Jalon al pecho peso libre", "sets": "3", "reps": "10", "weight": "40", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Espalda", "exercise": "Jalon al pecho a una mano peso libre", "sets": "3", "reps": "10", "weight": "30", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Espalda", "exercise": "Remo unilateral con mancuerna", "sets": "3", "reps": "6", "weight": "35", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Bíceps", "exercise": "Curl con barra Z", "sets": "3", "reps": "15", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Bíceps", "exercise": "Barra Z braquial", "sets": "3", "reps": "10", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Femoral", "exercise": "Prensa", "sets": "3", "reps": "10", "weight": "90", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Gemelo", "exercise": "Gemelo en prensa", "sets": "3", "reps": "15", "weight": "90", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Femoral", "exercise": "Curl femoral sentado", "sets": "3", "reps": "12", "weight": "72", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}], "D3": [{"muscle": "Cuádriceps", "exercise": "Prensa inclinada 45°", "sets": "3", "reps": "10", "weight": "90", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Cuádriceps", "exercise": "Extensiones de cuádriceps", "sets": "3", "reps": "15", "weight": "68", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Cuádriceps", "exercise": "Sentadilla libre", "sets": "3", "reps": "12", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Cuádriceps", "exercise": "Zancadas", "sets": "3", "reps": "8", "weight": "7.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Core", "exercise": "Plancha abdominal", "sets": "4", "reps": "1", "weight": "", "seconds": "30", "rest": "30", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Core", "exercise": "Extension lumbar", "sets": "3", "reps": "25", "weight": "", "seconds": "20", "rest": "90", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Gemelo", "exercise": "Gemelo en prensa", "sets": "3", "reps": "15", "weight": "90", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Cardio", "exercise": "Cinta inclinada (caminar rápido)", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "12", "done": true, "autofilledFrom": ""}], "D4": [{"muscle": "Pecho", "exercise": "Press inclinado con mancuernas", "sets": "3", "reps": "10", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Pecho", "exercise": "Aperturas con mancuernas", "sets": "3", "reps": "12", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Hombro", "exercise": "Elevaciones laterales en polea", "sets": "3", "reps": "12", "weight": "10", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Hombro", "exercise": "Face pull en polea", "sets": "3", "reps": "10", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Espalda", "exercise": "Jalon al pecho peso libre", "sets": "3", "reps": "10", "weight": "40", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Bíceps", "exercise": "Curl con barra Z", "sets": "3", "reps": "12", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Tríceps", "exercise": "Press francés con barra Z", "sets": "3", "reps": "12", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}]}, "2": {"D1": [{"muscle": "Espalda", "exercise": "Jalon al pecho peso libre", "sets": "3", "reps": "10", "weight": "41.25", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 4) · Carga sugerida: 42.5 kg (+2.5 kg) · 10 reps"}, {"muscle": "Espalda", "exercise": "Jalon al pecho a una mano peso libre", "sets": "3", "reps": "10", "weight": "32.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 2) · Carga sugerida: 32.5 kg (+2.5 kg) · 10 reps"}, {"muscle": "Espalda", "exercise": "Remo unilateral con mancuerna", "sets": "3", "reps": "8", "weight": "35", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 2) · Aislamiento hombro: sube a 8 reps manteniendo 35 kg (evita saltos bruscos)"}, {"muscle": "Bíceps", "exercise": "Curl con barra Z", "sets": "3", "reps": "10", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 4) · Sube a 24.5 kg con 10 reps"}, {"muscle": "Bíceps", "exercise": "Barra Z braquial", "sets": "3", "reps": "8", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 2) · Sube +1 rep (11 reps) con 22.5 kg"}, {"muscle": "Femoral", "exercise": "Curl femoral sentado", "sets": "3", "reps": "12", "weight": "73", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 2) · Básico pierna: sube +2.5 kg (74.5 kg) · 12 reps"}, {"muscle": "Glúteo", "exercise": "Abducciones en máquina", "sets": "3", "reps": "12", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Glúteo", "exercise": "Adducion", "sets": "3", "reps": "12", "weight": "46", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}], "D2": [{"muscle": "Pecho", "exercise": "Press de banca", "sets": "3", "reps": "10", "weight": "62.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Pecho", "exercise": "Press inclinado con mancuernas", "sets": "3", "reps": "8", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 4) · Carga sugerida: 29 kg (+1.5 kg) · 10 reps"}, {"muscle": "Pecho", "exercise": "Aperturas con mancuernas", "sets": "3", "reps": "12", "weight": "17.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 4) · Carga sugerida: 21.5 kg (+1.5 kg) · 12 reps"}, {"muscle": "Hombro", "exercise": "Face pull en polea", "sets": "3", "reps": "12", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 4) · Aislamiento hombro: sube a 12 reps manteniendo 27.5 kg"}, {"muscle": "Hombro", "exercise": "Elevaciones laterales en polea", "sets": "3", "reps": "14", "weight": "10", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 4) · Aislamiento hombro: sube a 14 reps manteniendo 10 kg"}, {"muscle": "Tríceps", "exercise": "Polea cuerda", "sets": "3", "reps": "12", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}], "D3": [{"muscle": "Cuádriceps", "exercise": "Sentadilla en multipower", "sets": "3", "reps": "10", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Cuádriceps", "exercise": "Prensa inclinada 45°", "sets": "3", "reps": "10", "weight": "100", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 3) · Básico pierna: sube +5 kg (95 kg) · 10 reps"}, {"muscle": "Femoral", "exercise": "Curl femoral sentado", "sets": "3", "reps": "12", "weight": "73", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S2 (Día 1) · Básico pierna: sube +2.5 kg (75.5 kg) · 12 reps"}, {"muscle": "Gemelo", "exercise": "Gemelo en prensa", "sets": "3", "reps": "25", "weight": "100", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 3) · Sube a 92.5 kg con 10 reps"}, {"muscle": "Core", "exercise": "Ab crunch maquina", "sets": "4", "reps": "", "weight": "", "seconds": "20", "rest": "60", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Antebrazo", "exercise": "Polea", "sets": "3", "reps": "15", "weight": "17.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Antebrazo", "exercise": "Curl de muñeca con barra", "sets": "3", "reps": "20", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Cuádriceps", "exercise": "Extensiones de cuádriceps", "sets": "3", "reps": "15", "weight": "73", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 3) · Básico pierna: sube +2.5 kg (70.5 kg) · 15 reps"}, {"muscle": "Glúteo", "exercise": "Abducciones en máquina", "sets": "3", "reps": "15", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S2 (Día 1) · Básico pierna: sube +2.5 kg (52.5 kg) · 12 reps"}], "D4": [{"muscle": "Pecho", "exercise": "Aperturas en polea", "sets": "3", "reps": "12", "weight": "12.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Pecho", "exercise": "Press plano en maquina", "sets": "3", "reps": "12", "weight": "43", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S3 (Día 4) · Carga sugerida: 48.5 kg (+2.5 kg) · 12 reps"}, {"muscle": "Hombro", "exercise": "Press militar en maquina", "sets": "3", "reps": "10", "weight": "41", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Espalda", "exercise": "Pull over", "sets": "3", "reps": "15", "weight": "25", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Espalda", "exercise": "Dominadas pronas o asistidas", "sets": "3", "reps": "6", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Antebrazo", "exercise": "Curl de muñeca inverso con barra", "sets": "3", "reps": "15", "weight": "12.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Antebrazo", "exercise": "Curl de muñeca con barra", "sets": "3", "reps": "25", "weight": "25", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S2 (Día 3) · Sube a 22.5 kg con 10 reps"}]}, "3": {"D1": [{"muscle": "Espalda", "exercise": "Jalon al pecho", "sets": "3", "reps": "12", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Espalda", "exercise": "Jalón al pecho agarre neutro", "sets": "3", "reps": "10", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Espalda", "exercise": "Remo en máquina con apoyo al pecho", "sets": "3", "reps": "10", "weight": "25", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Bíceps", "exercise": "Banco scott maquina", "sets": "3", "reps": "15", "weight": "59", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Bíceps", "exercise": "Barra Z superserie braquial/curl", "sets": "3", "reps": "20", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Femoral", "exercise": "Curl femoral sentado", "sets": "3", "reps": "10", "weight": "68", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 2) · Básico pierna: sube +2.5 kg (74.5 kg) · 12 reps"}, {"muscle": "Glúteo", "exercise": "Abducciones en máquina", "sets": "3", "reps": "15", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Glúteo", "exercise": "Adducion", "sets": "3", "reps": "16", "weight": "46", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}], "D2": [{"muscle": "Pecho", "exercise": "Press banca en multipower", "sets": "3", "reps": "8", "weight": "72.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Pecho", "exercise": "Press inclinado con mancuernas", "sets": "3", "reps": "6", "weight": "30", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 4) · Carga sugerida: 29 kg (+1.5 kg) · 10 reps"}, {"muscle": "Pecho", "exercise": "Aperturas en máquina (Peck Deck)", "sets": "4", "reps": "59", "weight": "12", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Hombro", "exercise": "Press militar en maquina", "sets": "3", "reps": "8", "weight": "46", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S2 (Día 4) · Carga sugerida: 43.5 kg (+2.5 kg) · 10 reps"}, {"muscle": "Hombro", "exercise": "Elevaciones laterales en polea", "sets": "3", "reps": "14", "weight": "10", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 4) · Aislamiento hombro: sube a 14 reps manteniendo 10 kg"}, {"muscle": "Tríceps", "exercise": "Polea a una mano", "sets": "3", "reps": "12.5", "weight": "15", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Tríceps", "exercise": "Press frances", "sets": "3", "reps": "12", "weight": "10", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 1) · Sube +1 rep (11 reps) con 10 kg"}], "D3": [{"muscle": "Cuádriceps", "exercise": "Sentadilla libre", "sets": "3", "reps": "10", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 3) · Básico pierna: sube +2.5 kg (22.5 kg) · 12 reps"}, {"muscle": "Cuádriceps", "exercise": "Prensa inclinada 45°", "sets": "3", "reps": "10", "weight": "100", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 3) · Básico pierna: sube +5 kg (95 kg) · 10 reps"}, {"muscle": "Glúteo", "exercise": "Adducion", "sets": "3", "reps": "12", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S3 (Día 1) · Básico pierna: sube +2.5 kg (48.5 kg) · 16 reps"}, {"muscle": "Gemelo", "exercise": "Gemelo en prensa", "sets": "3", "reps": "25", "weight": "100", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 3) · Sube a 92.5 kg con 10 reps"}, {"muscle": "Core", "exercise": "Ab crunch maquina", "sets": "4", "reps": "", "weight": "", "seconds": "20", "rest": "60", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Antebrazo", "exercise": "Polea", "sets": "3", "reps": "15", "weight": "17.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Cuádriceps", "exercise": "Extensiones de cuádriceps", "sets": "3", "reps": "15", "weight": "68", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 3) · Básico pierna: sube +2.5 kg (70.5 kg) · 15 reps"}, {"muscle": "Glúteo", "exercise": "Abducciones en máquina", "sets": "3", "reps": "15", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S2 (Día 1) · Básico pierna: sube +2.5 kg (52.5 kg) · 12 reps"}], "D4": [{"muscle": "Pecho", "exercise": "Aperturas en polea", "sets": "3", "reps": "12", "weight": "12.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}, {"muscle": "Pecho", "exercise": "Press plano en maquina", "sets": "3", "reps": "12", "weight": "43", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S3 (Día 4) · Carga sugerida: 48.5 kg (+2.5 kg) · 12 reps"}, {"muscle": "Hombro", "exercise": "Press militar en maquina", "sets": "3", "reps": "10", "weight": "41", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}, {"muscle": "Espalda", "exercise": "Pull over", "sets": "3", "reps": "15", "weight": "25", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}, {"muscle": "Espalda", "exercise": "Dominadas pronas o asistidas", "sets": "3", "reps": "6", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}, {"muscle": "Antebrazo", "exercise": "Curl de muñeca inverso con barra", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}, {"muscle": "Antebrazo", "exercise": "Curl de muñeca con barra", "sets": "3", "reps": "10", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S2 (Día 3) · Sube a 22.5 kg con 10 reps"}]}, "4": {"D1": [{"muscle": "Espalda", "exercise": "Jalon al pecho", "sets": "3", "reps": "12", "weight": "55", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Espalda", "exercise": "Jalón al pecho agarre neutro", "sets": "3", "reps": "10", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Espalda", "exercise": "Remo unilateral con mancuerna", "sets": "3", "reps": "8", "weight": "32.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S2 (Día 1) · Aislamiento hombro: sube a 10 reps manteniendo 35 kg"}, {"muscle": "Bíceps", "exercise": "Barra Z braquial", "sets": "3", "reps": "12", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S2 (Día 1) · Descarga (Sem 4 del ciclo): 2 series · 24 kg"}, {"muscle": "Bíceps", "exercise": "Banco scoot", "sets": "3", "reps": "15", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Femoral", "exercise": "Curl femoral sentado", "sets": "3", "reps": "12", "weight": "73", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 2) · Básico pierna: sube +2.5 kg (74.5 kg) · 12 reps"}, {"muscle": "Glúteo", "exercise": "Abducciones en máquina", "sets": "3", "reps": "15", "weight": "50", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}], "D2": [{"muscle": "Pecho", "exercise": "Press plano con mancuerna", "sets": "3", "reps": "10", "weight": "30", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 1) · Descarga (Sem 4 del ciclo): 2 series · 27.5 kg"}, {"muscle": "Pecho", "exercise": "Press inclinado con mancuernas", "sets": "3", "reps": "10", "weight": "25", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S3 (Día 2) · Descarga (Sem 4 del ciclo): 2 series · 25 kg"}, {"muscle": "Pecho", "exercise": "Aperturas con mancuernas", "sets": "3", "reps": "10", "weight": "17.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S2 (Día 2) · Descarga (Sem 4 del ciclo): 2 series · 15 kg"}, {"muscle": "Hombro", "exercise": "Press militar con mancuernas", "sets": "3", "reps": "9", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 1) · Sube +1 rep (9 reps) con 20 kg"}, {"muscle": "Hombro", "exercise": "Elevaciones laterales en polea", "sets": "3", "reps": "10", "weight": "10", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 4) · Aislamiento hombro: sube a 14 reps manteniendo 10 kg"}, {"muscle": "Tríceps", "exercise": "Polea a una mano", "sets": "3", "reps": "12.5", "weight": "15", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Tríceps", "exercise": "Polea trasnuca", "sets": "3", "reps": "15", "weight": "17.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}], "D3": [{"muscle": "Cuádriceps", "exercise": "Sentadilla libre", "sets": "3", "reps": "10", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 3) · Básico pierna: sube +2.5 kg (22.5 kg) · 12 reps"}, {"muscle": "Cuádriceps", "exercise": "Prensa inclinada 45°", "sets": "3", "reps": "12", "weight": "100", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 3) · Básico pierna: sube +5 kg (95 kg) · 10 reps"}, {"muscle": "Gemelo", "exercise": "Gemelo en prensa", "sets": "3", "reps": "25", "weight": "100", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 3) · Sube a 92.5 kg con 10 reps"}, {"muscle": "Core", "exercise": "Ab crunch maquina", "sets": "4", "reps": "", "weight": "", "seconds": "20", "rest": "60", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Antebrazo", "exercise": "Curl de muñeca inverso con barra", "sets": "3", "reps": "15", "weight": "15", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S2 (Día 4) · Sube a 15 kg con 10 reps"}, {"muscle": "Antebrazo", "exercise": "Curl de muñeca con barra", "sets": "3", "reps": "25", "weight": "25", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Cuádriceps", "exercise": "Extensiones de cuádriceps", "sets": "3", "reps": "15", "weight": "68", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S1 (Día 3) · Básico pierna: sube +2.5 kg (70.5 kg) · 15 reps"}, {"muscle": "Glúteo", "exercise": "Bulgaras", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Glúteo", "exercise": "Abducciones en máquina", "sets": "3", "reps": "15", "weight": "59", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S4 (Día 1) · Básico pierna: sube +2.5 kg (52.5 kg) · 15 reps"}], "D4": [{"muscle": "Pecho", "exercise": "Aperturas en máquina (Peck Deck)", "sets": "3", "reps": "12", "weight": "64", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S3 (Día 2) · Carga sugerida: 14.5 kg (+2.5 kg) · 59 reps"}, {"muscle": "Pecho", "exercise": "Press plano en maquina", "sets": "3", "reps": "12", "weight": "46", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S3 (Día 4) · Carga sugerida: 48.5 kg (+2.5 kg) · 12 reps"}, {"muscle": "Hombro", "exercise": "Press militar en maquina", "sets": "3", "reps": "10", "weight": "46", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Espalda", "exercise": "Pull over", "sets": "3", "reps": "15", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S2 (Día 4) · Carga sugerida: 27.5 kg (+2.5 kg) · 15 reps"}, {"muscle": "Hombro", "exercise": "Pájaros posteriores en máquina", "sets": "3", "reps": "10", "weight": "46", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": ""}, {"muscle": "Bíceps", "exercise": "Banco scoot", "sets": "3", "reps": "15", "weight": "25", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S4 (Día 1) · Sube a 25 kg con 10 reps"}, {"muscle": "Tríceps", "exercise": "Press frances", "sets": "3", "reps": "15", "weight": "10", "seconds": "", "rest": "", "minutes": "", "done": true, "autofilledFrom": "2026-12 S3 (Día 2) · Sube a 12.5 kg con 10 reps"}]}}, "calendar": {"7": {"session": "D1", "week": 1, "done": true}, "8": {"session": "D2", "week": 1, "done": true}, "9": {"session": "D3", "week": 1, "done": true}, "10": {"session": "D4", "week": 1, "done": true}, "15": {"session": "D1", "week": 2, "done": true}, "16": {"session": "D2", "week": 2, "done": true}, "17": {"session": "D3", "week": 2, "done": true}, "18": {"session": "D4", "week": 2, "done": true}, "19": {"session": "D1", "week": 3, "done": true}, "23": {"session": "D2", "week": 3, "done": true}, "24": {"session": "D3", "week": 3, "done": true}, "28": {"session": "D1", "week": 4, "done": true}, "29": {"session": "D2", "week": 4, "done": true}, "30": {"session": "D3", "week": 4, "done": true}, "31": {"session": "D4", "week": 4, "done": true}}, "body": {"weight": "74.5", "fat": "14.4", "muscle": "35.7", "calories": "2709"}}, "2027-01": {"weeks": {"1": {"D1": [{"muscle": "Espalda", "exercise": "Jalón al pecho agarre ancho", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}, {"muscle": "Espalda", "exercise": "Jalón al pecho agarre neutro", "sets": "3", "reps": "10", "weight": "52.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S4 (Día 1) · Carga sugerida: 52.5 kg (+2.5 kg) · 10 reps"}, {"muscle": "Espalda", "exercise": "Remo unilateral con mancuerna", "sets": "3", "reps": "10", "weight": "32.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S4 (Día 1) · Aislamiento hombro: sube a 10 reps manteniendo 32.5 kg"}, {"muscle": "Bíceps", "exercise": "Curl con barra Z", "sets": "3", "reps": "11", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S2 (Día 1) · Sube +1 rep (11 reps) con 27.5 kg"}, {"muscle": "Bíceps", "exercise": "Barra Z braquial", "sets": "3", "reps": "10", "weight": "25", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S4 (Día 1) · Sube a 25 kg con 10 reps"}, {"muscle": "Femoral", "exercise": "Curl femoral tumbado", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}, {"muscle": "Glúteo", "exercise": "Abducciones en máquina", "sets": "3", "reps": "15", "weight": "52.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S4 (Día 1) · Básico pierna: sube +2.5 kg (52.5 kg) · 15 reps"}], "D2": [{"muscle": "Pecho", "exercise": "Press plano con mancuerna", "sets": "3", "reps": "8", "weight": "32.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S4 (Día 2) · Carga sugerida: 32.5 kg (mancuerna real) · 8 reps"}, {"muscle": "Pecho", "exercise": "Press inclinado con mancuernas", "sets": "3", "reps": "8", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S4 (Día 2) · Carga sugerida: 27.5 kg (mancuerna real) · 8 reps"}, {"muscle": "Pecho", "exercise": "Aperturas en máquina (Peck Deck)", "sets": "4", "reps": "59", "weight": "14.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S3 (Día 2) · Carga sugerida: 14.5 kg (+2.5 kg) · 59 reps"}, {"muscle": "Hombro", "exercise": "Press militar con mancuernas", "sets": "3", "reps": "10", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S4 (Día 2) · Sube +1 rep (10 reps) con 20 kg"}, {"muscle": "Hombro", "exercise": "Elevaciones laterales en polea", "sets": "3", "reps": "12", "weight": "10", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S4 (Día 2) · Aislamiento hombro: sube a 12 reps manteniendo 10 kg"}, {"muscle": "Tríceps", "exercise": "Press frances", "sets": "3", "reps": "10", "weight": "12.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S3 (Día 2) · Sube a 12.5 kg con 10 reps"}, {"muscle": "Tríceps", "exercise": "Extensión tras nuca con mancuerna", "sets": "3", "reps": "11", "weight": "12.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S1 (Día 1) · Sube +1 rep (11 reps) con 12.5 kg"}], "D3": [{"muscle": "Cuádriceps", "exercise": "Prensa inclinada 45°", "sets": "3", "reps": "12", "weight": "105", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S4 (Día 3) · Básico pierna: sube +5 kg (105 kg) · 12 reps"}, {"muscle": "Gemelo", "exercise": "Gemelo en prensa", "sets": "3", "reps": "10", "weight": "102.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S3 (Día 3) · Sube a 102.5 kg con 10 reps"}, {"muscle": "Cuádriceps", "exercise": "Extensiones de cuádriceps", "sets": "3", "reps": "15", "weight": "70.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S3 (Día 3) · Básico pierna: sube +2.5 kg (70.5 kg) · 15 reps"}, {"muscle": "Cuádriceps", "exercise": "Sentadilla libre", "sets": "3", "reps": "10", "weight": "22.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S3 (Día 3) · Básico pierna: sube +2.5 kg (22.5 kg) · 10 reps"}, {"muscle": "Core", "exercise": "Plancha abdominal", "sets": "4", "reps": "", "weight": "", "seconds": "35", "rest": "30", "minutes": "", "done": false, "autofilledFrom": "2026-12 S1 (Día 3) · Última vez: 4×30s · sugerido 4×35s"}, {"muscle": "Core", "exercise": "Crunch", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}, {"muscle": "Antebrazo", "exercise": "Curl de muñeca inverso con barra", "sets": "3", "reps": "10", "weight": "15", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S2 (Día 4) · Sube a 15 kg con 10 reps"}, {"muscle": "Antebrazo", "exercise": "Curl de muñeca con barra", "sets": "3", "reps": "10", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S2 (Día 4) · Sube a 27.5 kg con 10 reps"}], "D4": [{"muscle": "Pecho", "exercise": "Press plano en maquina", "sets": "3", "reps": "12", "weight": "45.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S2 (Día 4) · Carga sugerida: 45.5 kg (+2.5 kg) · 12 reps"}, {"muscle": "Pecho", "exercise": "Aperturas en máquina (Peck Deck)", "sets": "4", "reps": "59", "weight": "14.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S3 (Día 2) · Carga sugerida: 14.5 kg (+2.5 kg) · 59 reps"}, {"muscle": "Hombro", "exercise": "Press militar en maquina", "sets": "3", "reps": "8", "weight": "48.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S3 (Día 2) · Carga sugerida: 48.5 kg (+2.5 kg) · 8 reps"}, {"muscle": "Hombro", "exercise": "Face pull en polea", "sets": "3", "reps": "14", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S2 (Día 2) · Aislamiento hombro: sube a 14 reps manteniendo 27.5 kg"}, {"muscle": "Espalda", "exercise": "Jalón al pecho agarre ancho", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}, {"muscle": "Bíceps", "exercise": "Banco scott maquina", "sets": "3", "reps": "10", "weight": "61.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S3 (Día 1) · Sube a 61.5 kg con 10 reps"}, {"muscle": "Tríceps", "exercise": "Polea trasnuca", "sets": "3", "reps": "10", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S4 (Día 2) · Sube a 20 kg con 10 reps"}, {"muscle": "Antebrazo", "exercise": "Polea", "sets": "3", "reps": "10", "weight": "20", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S3 (Día 3) · Sube a 20 kg con 10 reps"}]}, "2": {"D1": [{"muscle": "Glúteo", "exercise": "Hip Thrust con barra", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}], "D2": [{"muscle": "Glúteo", "exercise": "Hip Thrust con barra", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}], "D3": [{"muscle": "Glúteo", "exercise": "Hip Thrust con barra", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}], "D4": [{"muscle": "Glúteo", "exercise": "Hip Thrust con barra", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}]}, "3": {"D1": [{"muscle": "Glúteo", "exercise": "Hip Thrust con barra", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}], "D2": [{"muscle": "Glúteo", "exercise": "Hip Thrust con barra", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}], "D3": [{"muscle": "Glúteo", "exercise": "Hip Thrust con barra", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}], "D4": [{"muscle": "Glúteo", "exercise": "Hip Thrust con barra", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}]}, "4": {"D1": [{"muscle": "Espalda", "exercise": "Jalón al pecho agarre ancho", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}, {"muscle": "Espalda", "exercise": "Jalón al pecho agarre neutro", "sets": "3", "reps": "10", "weight": "52.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S4 (Día 1) · Carga sugerida: 52.5 kg (+2.5 kg) · 10 reps"}, {"muscle": "Espalda", "exercise": "Remo unilateral con mancuerna", "sets": "3", "reps": "10", "weight": "32.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S4 (Día 1) · Aislamiento hombro: sube a 10 reps manteniendo 32.5 kg"}, {"muscle": "Bíceps", "exercise": "Barra Z braquial", "sets": "3", "reps": "10", "weight": "25", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S4 (Día 1) · Sube a 25 kg con 10 reps"}, {"muscle": "Bíceps", "exercise": "Curl con barra Z", "sets": "3", "reps": "11", "weight": "27.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S2 (Día 1) · Sube +1 rep (11 reps) con 27.5 kg"}, {"muscle": "Glúteo", "exercise": "Abducciones en máquina", "sets": "3", "reps": "15", "weight": "52.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S4 (Día 1) · Básico pierna: sube +2.5 kg (52.5 kg) · 15 reps"}, {"muscle": "Femoral", "exercise": "Curl femoral sentado", "sets": "3", "reps": "12", "weight": "75.5", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": "2026-12 S4 (Día 1) · Básico pierna: sube +2.5 kg (75.5 kg) · 12 reps"}], "D2": [{"muscle": "Glúteo", "exercise": "Hip Thrust con barra", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}], "D3": [{"muscle": "Glúteo", "exercise": "Hip Thrust con barra", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}], "D4": [{"muscle": "Glúteo", "exercise": "Hip Thrust con barra", "sets": "", "reps": "", "weight": "", "seconds": "", "rest": "", "minutes": "", "done": false, "autofilledFrom": ""}]}}, "calendar": {"2": {"session": "D1", "week": 1, "done": false}, "3": {"session": "D2", "week": 1, "done": false}, "5": {"session": "D3", "week": 1, "done": false}, "7": {"session": "D4", "week": 1, "done": false}, "11": {"session": "D1", "week": 2, "done": false}, "12": {"session": "D2", "week": 2, "done": false}, "15": {"session": "D3", "week": 2, "done": false}, "16": {"session": "D4", "week": 2, "done": false}, "18": {"session": "D1", "week": 3, "done": false}, "20": {"session": "D2", "week": 3, "done": false}, "21": {"session": "D3", "week": 3, "done": false}, "22": {"session": "D4", "week": 3, "done": false}, "25": {"session": "D1", "week": 4, "done": false}, "28": {"session": "D2", "week": 4, "done": false}, "29": {"session": "D3", "week": 4, "done": false}, "30": {"session": "D4", "week": 4, "done": false}}, "body": {"weight": "", "fat": "", "muscle": "", "calories": ""}}}, "coach": {"phase": "hipertrofia", "daysPerWeek": "4", "priority": "", "notes": "", "cycleStartMonth": "2026-12", "smartAutofill": true, "cycleLength": "6"}};
-const DAYS = [
-  { id: "D1", label: "Día 1" },
-  { id: "D2", label: "Día 2" },
-  { id: "D3", label: "Día 3" },
-  { id: "D4", label: "Día 4" }
-];
+const DAYS = [{id:"D1",label:"Día 1"},{id:"D2",label:"Día 2"},{id:"D3",label:"Día 3"},{id:"D4",label:"Día 4"}];
 const DB_WEIGHTS = [1,2,3,4,5,6,7,7.5,8,9,10,12.5,15,17.5,20,22.5,25,27.5,30,32.5,35,37.5,40,42.5,45,47.5,50];
-
-function toast(msg) {
-  const el = document.getElementById("toast");
-  el.textContent = msg; el.classList.add("show");
-  clearTimeout(window._t); window._t = setTimeout(() => el.classList.remove("show"), 1900);
-}
-
-function normalize(raw) {
-  const base = JSON.parse(JSON.stringify(PRELOADED || {}));
-  const exercises = Object.assign({
-    "Glúteo": ["Hip Thrust con barra", "Abducciones en máquina"],
-    "Femoral": ["Curl femoral sentado", "Peso Muerto Rumano con mancuernas"],
-    "Cuádriceps": ["Prensa inclinada 45°", "Extensiones de cuádriceps"],
-    "Pecho": ["Press plano con mancuerna", "Press inclinado con mancuernas"],
-    "Espalda": ["Jalón al pecho agarre ancho", "Remo unilateral con mancuerna"],
-    "Hombro": ["Press militar con mancuernas", "Elevaciones laterales en polea"],
-    "Bíceps": ["Curl con barra Z", "Banco scott maquina"],
-    "Tríceps": ["Press frances", "Polea cuerda"],
-    "Gemelo": ["Gemelo en prensa"],
-    "Core": ["Plancha abdominal"],
-    "Cardio": ["Cinta inclinada (caminar rápido)"]
-  }, base.exercises || {}, (raw && raw.exercises) || {});
-
-  const months = {};
-  const srcMonths = (raw && raw.months) || base.months || {};
-  Object.entries(srcMonths).forEach(([mk, mv]) => {
-    if (!mv) return;
-    const weeks = {};
-    for (let w = 1; w <= 4; w++) {
-      weeks[w] = {};
-      DAYS.forEach(d => {
-        const arr = (mv.weeks && mv.weeks[w] && Array.isArray(mv.weeks[w][d.id])) ? mv.weeks[w][d.id] : [];
-        weeks[w][d.id] = arr.map(s => ({
-          muscle: s.muscle || "Pecho",
-          exercise: s.exercise || "",
-          sets: s.sets ? String(s.sets) : "",
-          reps: s.reps ? String(s.reps) : "",
-          weight: s.weight ? String(s.weight) : "",
-          seconds: s.seconds ? String(s.seconds) : "",
-          minutes: s.minutes ? String(s.minutes) : "",
-          done: Boolean(s.done)
-        }));
-      });
-    }
-    months[mk] = {
-      weeks,
-      calendar: Object.assign({}, mv.calendar || {}),
-      steps: Object.assign({}, mv.steps || {})
-    };
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(window._t);window._t=setTimeout(()=>el.classList.remove("show"),1800);}
+function normalize(raw){
+  const base=JSON.parse(JSON.stringify(PRELOADED||{}));
+  const exercises=Object.assign({"Glúteo":["Hip Thrust con barra","Abducciones en máquina"],"Femoral":["Curl femoral sentado"],"Cuádriceps":["Prensa inclinada 45°"],"Pecho":["Press plano con mancuerna"],"Espalda":["Jalón al pecho agarre ancho"],"Hombro":["Press militar con mancuernas"],"Bíceps":["Curl con barra Z"],"Tríceps":["Press frances"],"Gemelo":["Gemelo en prensa"],"Core":["Plancha abdominal"],"Cardio":["Cinta inclinada (caminar rápido)"]},base.exercises||{},(raw&&raw.exercises)||{});
+  const months={};const srcMonths=(raw&&raw.months)||base.months||{};
+  Object.entries(srcMonths).forEach(([mk,mv])=>{
+    if(!mv)return;const weeks={};
+    for(let w=1;w<=4;w++){weeks[w]={};DAYS.forEach(d=>{const arr=(mv.weeks&&mv.weeks[w]&&Array.isArray(mv.weeks[w][d.id]))?mv.weeks[w][d.id]:[];weeks[w][d.id]=arr.map(s=>({muscle:s.muscle||"Pecho",exercise:s.exercise||"",sets:s.sets?String(s.sets):"",reps:s.reps?String(s.reps):"",weight:s.weight?String(s.weight):"",seconds:s.seconds?String(s.seconds):"",minutes:s.minutes?String(s.minutes):"",done:Boolean(s.done)}));});}
+    months[mk]={weeks,calendar:Object.assign({},mv.calendar||{}),steps:Object.assign({},mv.steps||{})};
   });
-  const stepGoal = (raw && raw.stepGoal) || (base && base.stepGoal) || 8000;
-  return { exercises, months, stepGoal: Number(stepGoal) || 8000 };
+  const stepGoal=(raw&&raw.stepGoal)||(base&&base.stepGoal)||8000;
+  return {exercises,months,stepGoal:Number(stepGoal)||8000};
 }
-
-function loadState() {
-  try {
-    const s = localStorage.getItem(STORAGE_KEY);
-    if (s) return normalize(JSON.parse(s));
-  } catch (e) {}
-  const init = normalize(PRELOADED);
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(init)); } catch (e) {}
-  return init;
+function loadState(){
+  try{const s=localStorage.getItem(STORAGE_KEY)||localStorage.getItem("fitness_bento_clean_v3");if(s)return normalize(JSON.parse(s));}catch(e){}
+  const init=normalize(PRELOADED);try{localStorage.setItem(STORAGE_KEY,JSON.stringify(init));}catch(e){}return init;
 }
-
-let state = loadState();
-let curDate = new Date(2026, 11, 1); // Dic 2026
-let selectedDay = 31;
-let activeWeek = 1;
-let activeDay = "D1";
-let modalDay = null;
-
-function monthKey(d = curDate) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+let state=loadState(),curDate=new Date(2026,11,1),selectedDay=31,activeWeek=1,activeDay="D1",modalDay=null;
+function monthKey(d=curDate){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;}
+function ensureMonth(mk=monthKey()){
+  if(!state.months[mk]){const weeks={};for(let w=1;w<=4;w++){weeks[w]={};DAYS.forEach(d=>weeks[w][d.id]=[]);}state.months[mk]={weeks,calendar:{},steps:{}};}
+  if(!state.months[mk].steps)state.months[mk].steps={};return state.months[mk];
 }
-
-function ensureMonth(mk = monthKey()) {
-  if (!state.months[mk]) {
-    const weeks = {};
-    for (let w = 1; w <= 4; w++) {
-      weeks[w] = {};
-      DAYS.forEach(d => weeks[w][d.id] = []);
-    }
-    state.months[mk] = { weeks, calendar: {}, steps: {} };
-  }
-  if (!state.months[mk].steps) state.months[mk].steps = {};
-  return state.months[mk];
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}const b=document.getElementById("saveBadge");b.textContent="Guardado ✓";setTimeout(()=>b.textContent="Guardado",900);}
+function switchTab(tab){document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));["dashboard","rutina","biblioteca"].forEach(id=>document.getElementById("tab-"+id).classList.toggle("hidden",id!==tab));render();}
+function changeMonth(delta){curDate=new Date(curDate.getFullYear(),curDate.getMonth()+delta,1);selectedDay=1;render();}
+function render(){
+  const m=ensureMonth(),dim=new Date(curDate.getFullYear(),curDate.getMonth()+1,0).getDate();
+  if(selectedDay>dim)selectedDay=dim;
+  document.getElementById("monthLabel").textContent=curDate.toLocaleDateString("es-ES",{month:"long",year:"numeric"});
+  const doneSessions=Object.values(m.calendar).filter(c=>c&&c.session&&c.done).length;
+  const assignedSessions=Object.values(m.calendar).filter(c=>c&&c.session).length;
+  document.getElementById("monthSummary").textContent=`${doneSessions} completadas • ${assignedSessions} asignadas`;
+  renderCalendar(m,dim);renderDayWorkout(m);renderSteps(m);renderRoutine(m);renderLibrary();
 }
-
-function save() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-  const b = document.getElementById("saveBadge");
-  b.textContent = "Guardado ✓";
-  setTimeout(() => b.textContent = "Guardado", 900);
-}
-
-function switchTab(tab) {
-  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
-  document.getElementById("tab-dashboard").classList.toggle("hidden", tab !== "dashboard");
-  document.getElementById("tab-rutina").classList.toggle("hidden", tab !== "rutina");
-  render();
-}
-
-function changeMonth(delta) {
-  curDate = new Date(curDate.getFullYear(), curDate.getMonth() + delta, 1);
-  selectedDay = 1;
-  render();
-}
-
-function render() {
-  const mk = monthKey();
-  const m = ensureMonth(mk);
-  const dim = new Date(curDate.getFullYear(), curDate.getMonth() + 1, 0).getDate();
-  if (selectedDay > dim) selectedDay = dim;
-
-  document.getElementById("monthLabel").textContent = curDate.toLocaleDateString("es-ES", { month: "long", year: "numeric" });
-  const doneSessions = Object.values(m.calendar).filter(c => c && c.session && c.done).length;
-  const assignedSessions = Object.values(m.calendar).filter(c => c && c.session).length;
-  document.getElementById("monthSummary").textContent = `${doneSessions} completadas • ${assignedSessions} asignadas`;
-
-  renderCalendar(m, dim);
-  renderDayWorkout(m);
-  renderSteps(m);
-  renderRoutine(m);
-}
-
-function renderCalendar(m, dim) {
-  const grid = document.getElementById("calendarGrid");
-  grid.innerHTML = "";
-  ["L","M","X","J","V","S","D"].forEach(d => {
-    const h = document.createElement("div"); h.className = "cal-dow"; h.textContent = d; grid.appendChild(h);
-  });
-  const off = (new Date(curDate.getFullYear(), curDate.getMonth(), 1).getDay() + 6) % 7;
-  for (let i = 0; i < off; i++) {
-    const e = document.createElement("div"); e.className = "cal-cell empty"; grid.appendChild(e);
-  }
-  for (let day = 1; day <= dim; day++) {
-    const info = m.calendar[day] || {};
-    const cell = document.createElement("div");
-    cell.className = "cal-cell" + (day === selectedDay ? " selected" : "") + (info.done && info.session ? " done" : "");
-    cell.onclick = () => { selectedDay = day; render(); };
-    cell.ondblclick = () => openDayModal(day);
-    cell.innerHTML = `<div class="cal-num">${day}</div>` +
-      (info.session ? `<div class="cal-pill">${info.session} · S${info.week || 1}${info.done ? " ✓" : ""}</div>` : `<div style="font-size:0.62rem;color:var(--muted);">Libre</div>`);
+function renderCalendar(m,dim){
+  const grid=document.getElementById("calendarGrid");grid.innerHTML="";
+  ["L","M","X","J","V","S","D"].forEach(d=>{const h=document.createElement("div");h.className="cal-dow";h.textContent=d;grid.appendChild(h);});
+  const off=(new Date(curDate.getFullYear(),curDate.getMonth(),1).getDay()+6)%7;
+  for(let i=0;i<off;i++){const e=document.createElement("div");e.className="cal-cell empty";grid.appendChild(e);}
+  for(let day=1;day<=dim;day++){
+    const info=m.calendar[day]||{},cell=document.createElement("div");
+    cell.className="cal-cell"+(day===selectedDay?" selected":"")+(info.done&&info.session?" done":"");
+    cell.onclick=()=>{selectedDay=day;render();};cell.ondblclick=()=>openDayModal(day);
+    cell.innerHTML=`<div class="cal-num">${day}</div>`+(info.session?`<div class="cal-pill">${info.session}·S${info.week||1}${info.done?"✓":""}</div>`:`<div style="font-size:0.58rem;color:var(--muted);">Libre</div>`);
     grid.appendChild(cell);
   }
 }
-
-function renderDayWorkout(m) {
-  const info = m.calendar[selectedDay] || {};
-  const title = document.getElementById("dayCardTitle");
-  const sub = document.getElementById("dayCardSub");
-  const list = document.getElementById("dayWorkoutList");
-
-  if (!info.session) {
-    title.textContent = `Día ${selectedDay} · Descanso`;
-    sub.textContent = "Sin sesión precargada";
-    list.innerHTML = `<div class="card-sub" style="padding:10px 0;">Pulsa <strong>Asignar</strong> para precargar D1–D4 en este día.</div>`;
-    return;
-  }
-
-  const w = info.week || 1;
-  const dId = info.session;
-  const slots = (m.weeks[w] && m.weeks[w][dId]) || [];
-  const doneCount = slots.filter(s => s.done).length;
-  title.textContent = `Día ${selectedDay} · ${dId} (S${w})`;
-  sub.textContent = `${doneCount}/${slots.length} ejercicios hechos`;
-
-  list.innerHTML = slots.length ? slots.map((s, idx) => {
-    const detail = s.minutes ? `${s.minutes} min` :
-      s.seconds ? `${s.sets || 3}×${s.seconds}s` :
-      `${s.sets || 3}×${s.reps || 10}${s.weight ? ` · ${s.weight} kg` : ""}`;
-    return `
-      <div class="ex-item ${s.done ? "done" : ""}">
-        <div>
-          <div class="ex-name">${s.exercise || s.muscle}</div>
-          <div class="ex-meta">${s.muscle} · ${detail}</div>
-        </div>
-        <input type="checkbox" class="ex-check" ${s.done ? "checked" : ""} onchange="toggleDaySlot(${w}, '${dId}', ${idx}, this.checked)" />
-      </div>`;
-  }).join("") : `<div class="card-sub">No hay ejercicios en esta sesión.</div>`;
+function renderDayWorkout(m){
+  const info=m.calendar[selectedDay]||{},title=document.getElementById("dayCardTitle"),sub=document.getElementById("dayCardSub"),list=document.getElementById("dayWorkoutList");
+  if(!info.session){title.textContent=`Día ${selectedDay} · Descanso`;sub.textContent="Sin sesión precargada";list.innerHTML=`<div class="card-sub">Pulsa <strong>Asignar</strong> para precargar D1–D4.</div>`;return;}
+  const w=info.week||1,dId=info.session,slots=(m.weeks[w]&&m.weeks[w][dId])||[],doneCount=slots.filter(s=>s.done).length;
+  title.textContent=`Día ${selectedDay} · ${dId} (S${w})`;sub.textContent=`${doneCount}/${slots.length} ejercicios hechos`;
+  list.innerHTML=slots.map((s,idx)=>{
+    const detail=s.minutes?`${s.minutes} min`:s.seconds?`${s.sets||3}×${s.seconds}s`:`${s.sets||3}×${s.reps||10}${s.weight?` · ${s.weight} kg`:""}`;
+    return `<div class="ex-item ${s.done?"done":""}"><div style="min-width:0;"><div class="ex-name">${s.exercise||s.muscle}</div><div class="ex-meta">${s.muscle} · ${detail}</div></div><input type="checkbox" class="ex-check" ${s.done?"checked":""} onchange="toggleDaySlot(${w},'${dId}',${idx},this.checked)" /></div>`;
+  }).join("")||`<div class="card-sub">Sin ejercicios.</div>`;
 }
-
-function toggleDaySlot(w, dId, idx, checked) {
-  const m = ensureMonth();
-  if (m.weeks[w] && m.weeks[w][dId] && m.weeks[w][dId][idx]) {
-    m.weeks[w][dId][idx].done = checked;
-    save();
-    render();
-  }
+function toggleDaySlot(w,dId,idx,checked){const m=ensureMonth();if(m.weeks[w]&&m.weeks[w][dId]&&m.weeks[w][dId][idx]){m.weeks[w][dId][idx].done=checked;save();render();}}
+function renderSteps(m){
+  const goal=state.stepGoal||8000,val=Number(m.steps[selectedDay]||0),pct=Math.min(100,Math.round((val/goal)*100));
+  document.getElementById("stepsDateLabel").textContent=`Día ${selectedDay}`;
+  document.getElementById("stepsValueDisplay").textContent=val.toLocaleString("es-ES");
+  document.getElementById("stepsGoalDisplay").textContent=`/ ${goal.toLocaleString("es-ES")} pasos`;
+  document.getElementById("stepsBar").style.width=`${pct}%`;
+  document.getElementById("stepsInput").value=val||"";document.getElementById("stepsGoalInput").value=goal;
 }
-
-function renderSteps(m) {
-  const goal = state.stepGoal || 8000;
-  const val = Number(m.steps[selectedDay] || 0);
-  const pct = Math.min(100, Math.round((val / goal) * 100));
-  document.getElementById("stepsDateLabel").textContent = `Día ${selectedDay}`;
-  document.getElementById("stepsValueDisplay").textContent = val.toLocaleString("es-ES");
-  document.getElementById("stepsGoalDisplay").textContent = `/ ${goal.toLocaleString("es-ES")} pasos`;
-  document.getElementById("stepsBar").style.width = `${pct}%`;
-  document.getElementById("stepsInput").value = val || "";
-  document.getElementById("stepsGoalInput").value = goal;
+function onStepsChange(){ensureMonth().steps[selectedDay]=Math.max(0,Number(document.getElementById("stepsInput").value||0));save();renderSteps(ensureMonth());}
+function onGoalChange(){state.stepGoal=Math.max(500,Number(document.getElementById("stepsGoalInput").value||8000));save();renderSteps(ensureMonth());}
+function addSteps(n){const m=ensureMonth();m.steps[selectedDay]=(Number(m.steps[selectedDay]||0))+n;save();renderSteps(m);toast(`+${n.toLocaleString("es-ES")} pasos`);}
+function openDayModal(day){modalDay=day;const info=ensureMonth().calendar[day]||{};document.getElementById("modalTitle").textContent=`Día ${day}`;document.getElementById("modalSession").value=info.session||"";document.getElementById("modalWeek").value=info.week||1;document.getElementById("modalDone").checked=Boolean(info.done);document.getElementById("dayModal").style.display="flex";}
+function closeDayModal(){document.getElementById("dayModal").style.display="none";}
+function saveDayModal(){const m=ensureMonth(),sess=document.getElementById("modalSession").value;if(!sess)delete m.calendar[modalDay];else m.calendar[modalDay]={session:sess,week:Number(document.getElementById("modalWeek").value),done:document.getElementById("modalDone").checked};save();closeDayModal();render();}
+function renderRoutine(m){
+  document.getElementById("weekPills").innerHTML=[1,2,3,4].map(w=>`<button class="pill ${w===activeWeek?"active":""}" onclick="activeWeek=${w};render();">Semana ${w}</button>`).join("");
+  document.getElementById("dayPills").innerHTML=DAYS.map(d=>`<button class="pill ${d.id===activeDay?"active":""}" onclick="activeDay='${d.id}';render();">${d.label}</button>`).join("");
+  const slots=m.weeks[activeWeek][activeDay]||[],muscles=Object.keys(state.exercises);
+  document.getElementById("routineCard").innerHTML=`<div class="card-head"><h2 class="card-title">Semana ${activeWeek} · ${activeDay}</h2><button class="btn btn-primary" onclick="addSlot()">+ Ejercicio</button></div>`+
+    slots.map((s,i)=>{const exList=state.exercises[s.muscle]||[];return `<div class="slot ${s.done?"done":""}"><div class="slot-top"><select onchange="chgMuscle(${i},this.value)">${muscles.map(mu=>`<option value="${mu}" ${mu===s.muscle?"selected":""}>${mu}</option>`).join("")}</select><select onchange="chgEx(${i},this.value)">${exList.map(ex=>`<option value="${ex}" ${ex===s.exercise?"selected":""}>${ex}</option>`).join("")}</select><button class="btn btn-danger" onclick="delSlot(${i})">🗑</button></div><div class="slot-bot"><div><label>Series</label><input type="number" value="${s.sets}" oninput="updSlot(${i},'sets',this.value)" /></div><div><label>Reps</label><input type="number" value="${s.reps}" oninput="updSlot(${i},'reps',this.value)" /></div><div><label>Peso (kg)</label><div class="w-ctrl"><button class="step" onclick="stepW(${i},-1)">−</button><input type="number" step="0.5" value="${s.weight}" oninput="updSlot(${i},'weight',this.value)" /><button class="step" onclick="stepW(${i},1)">+</button></div></div><label style="display:flex;flex-direction:column;align-items:center;font-size:0.68rem;font-weight:700;color:var(--muted);"><input type="checkbox" class="ex-check" ${s.done?"checked":""} onchange="updSlot(${i},'done',this.checked)" />Hecho</label></div></div>`;}).join("");
 }
-
-function onStepsChange() {
-  const m = ensureMonth();
-  const v = Math.max(0, Number(document.getElementById("stepsInput").value || 0));
-  m.steps[selectedDay] = v;
-  save();
-  renderSteps(m);
+function addSlot(){const mu=Object.keys(state.exercises)[0]||"Pecho";ensureMonth().weeks[activeWeek][activeDay].push({muscle:mu,exercise:(state.exercises[mu]||[""])[0],sets:"3",reps:"10",weight:"",seconds:"",minutes:"",done:false});save();render();}
+function delSlot(i){ensureMonth().weeks[activeWeek][activeDay].splice(i,1);save();render();}
+function chgMuscle(i,mu){const s=ensureMonth().weeks[activeWeek][activeDay][i];s.muscle=mu;s.exercise=(state.exercises[mu]||[""])[0];save();render();}
+function chgEx(i,ex){ensureMonth().weeks[activeWeek][activeDay][i].exercise=ex;save();}
+function updSlot(i,f,v){ensureMonth().weeks[activeWeek][activeDay][i][f]=v;save();if(f==="done")render();}
+function stepW(i,dir){const s=ensureMonth().weeks[activeWeek][activeDay][i],cur=Number(s.weight)||0,isDb=(s.exercise||"").toLowerCase().includes("mancuerna");if(isDb){const idx=DB_WEIGHTS.findIndex(w=>w>=cur);s.weight=String(dir>0?DB_WEIGHTS[Math.min(DB_WEIGHTS.length-1,idx===-1?0:(DB_WEIGHTS[idx]===cur?idx+1:idx))]:DB_WEIGHTS[Math.max(0,(idx===-1?DB_WEIGHTS.length-1:idx-1))]);}else s.weight=String(Math.max(0,cur+dir*(cur>=80?5:2.5)));save();render();}
+function renderLibrary(){
+  const muscles=Object.keys(state.exercises),sel=document.getElementById("newExMuscle"),prev=sel.value;
+  sel.innerHTML=muscles.map(m=>`<option value="${m}">${m}</option>`).join("");if(prev&&muscles.includes(prev))sel.value=prev;
+  document.getElementById("libraryGrid").innerHTML=Object.entries(state.exercises).map(([m,list])=>`<div class="card"><div class="card-head"><h3 class="card-title">${m}</h3><span class="card-sub">${list.length}</span></div>${list.map((ex,idx)=>`<div class="ex-chip"><span>${ex}</span><button class="btn btn-danger" style="padding:4px 8px;min-height:28px;" onclick="delExercise('${m.replace(/'/g,"\\'")}',${idx})">✕</button></div>`).join("")}</div>`).join("");
 }
-
-function onGoalChange() {
-  const g = Math.max(500, Number(document.getElementById("stepsGoalInput").value || 8000));
-  state.stepGoal = g;
-  save();
-  renderSteps(ensureMonth());
-}
-
-function addSteps(n) {
-  const m = ensureMonth();
-  m.steps[selectedDay] = (Number(m.steps[selectedDay] || 0)) + n;
-  save();
-  renderSteps(m);
-  toast(`+${n.toLocaleString("es-ES")} pasos`);
-}
-
-function openDayModal(day) {
-  modalDay = day;
-  const info = ensureMonth().calendar[day] || {};
-  document.getElementById("modalTitle").textContent = `Día ${day}`;
-  document.getElementById("modalSession").value = info.session || "";
-  document.getElementById("modalWeek").value = info.week || 1;
-  document.getElementById("modalDone").checked = Boolean(info.done);
-  document.getElementById("dayModal").style.display = "flex";
-}
-
-function closeDayModal() { document.getElementById("dayModal").style.display = "none"; }
-
-function saveDayModal() {
-  const m = ensureMonth();
-  const sess = document.getElementById("modalSession").value;
-  if (!sess) delete m.calendar[modalDay];
-  else m.calendar[modalDay] = {
-    session: sess,
-    week: Number(document.getElementById("modalWeek").value),
-    done: document.getElementById("modalDone").checked
-  };
-  save();
-  closeDayModal();
-  render();
-}
-
-function renderRoutine(m) {
-  document.getElementById("weekPills").innerHTML = [1,2,3,4].map(w =>
-    `<button class="pill ${w === activeWeek ? "active" : ""}" onclick="activeWeek=${w};render();">Semana ${w}</button>`
-  ).join("");
-  document.getElementById("dayPills").innerHTML = DAYS.map(d =>
-    `<button class="pill ${d.id === activeDay ? "active" : ""}" onclick="activeDay='${d.id}';render();">${d.label}</button>`
-  ).join("");
-
-  const slots = m.weeks[activeWeek][activeDay] || [];
-  const muscles = Object.keys(state.exercises);
-  const card = document.getElementById("routineCard");
-  card.innerHTML = `
-    <div class="card-head">
-      <h2 class="card-title">Semana ${activeWeek} · ${activeDay}</h2>
-      <button class="btn btn-primary" onclick="addSlot()">+ Ejercicio</button>
-    </div>
-    ${slots.map((s, i) => {
-      const exList = state.exercises[s.muscle] || [];
-      return `
-        <div class="slot ${s.done ? "done" : ""}">
-          <div class="slot-top">
-            <select onchange="chgMuscle(${i}, this.value)">
-              ${muscles.map(mu => `<option value="${mu}" ${mu === s.muscle ? "selected" : ""}>${mu}</option>`).join("")}
-            </select>
-            <select onchange="chgEx(${i}, this.value)">
-              ${exList.map(ex => `<option value="${ex}" ${ex === s.exercise ? "selected" : ""}>${ex}</option>`).join("")}
-            </select>
-            <button class="btn btn-danger" onclick="delSlot(${i})">🗑</button>
-          </div>
-          <div class="slot-bot">
-            <div><label>Series</label><input type="number" value="${s.sets}" oninput="updSlot(${i},'sets',this.value)" /></div>
-            <div><label>Reps</label><input type="number" value="${s.reps}" oninput="updSlot(${i},'reps',this.value)" /></div>
-            <div>
-              <label>Peso (kg)</label>
-              <div class="w-ctrl">
-                <button class="step" onclick="stepW(${i},-1)">−</button>
-                <input type="number" step="0.5" value="${s.weight}" oninput="updSlot(${i},'weight',this.value)" />
-                <button class="step" onclick="stepW(${i},1)">+</button>
-              </div>
-            </div>
-            <label style="display:flex;flex-direction:column;align-items:center;font-size:0.7rem;font-weight:700;color:var(--muted);">
-              <input type="checkbox" class="ex-check" ${s.done ? "checked" : ""} onchange="updSlot(${i},'done',this.checked)" />
-              Hecho
-            </label>
-          </div>
-        </div>`;
-    }).join("")}`;
-}
-
-function addSlot() {
-  const mu = Object.keys(state.exercises)[0] || "Pecho";
-  ensureMonth().weeks[activeWeek][activeDay].push({ muscle: mu, exercise: (state.exercises[mu]||[""])[0], sets:"3", reps:"10", weight:"", seconds:"", minutes:"", done:false });
-  save(); render();
-}
-function delSlot(i) { ensureMonth().weeks[activeWeek][activeDay].splice(i,1); save(); render(); }
-function chgMuscle(i, mu) { const s = ensureMonth().weeks[activeWeek][activeDay][i]; s.muscle = mu; s.exercise = (state.exercises[mu]||[""])[0]; save(); render(); }
-function chgEx(i, ex) { ensureMonth().weeks[activeWeek][activeDay][i].exercise = ex; save(); }
-function updSlot(i, f, v) { ensureMonth().weeks[activeWeek][activeDay][i][f] = v; save(); if (f === "done") render(); }
-function stepW(i, dir) {
-  const s = ensureMonth().weeks[activeWeek][activeDay][i];
-  const cur = Number(s.weight) || 0;
-  const isDb = (s.exercise||"").toLowerCase().includes("mancuerna");
-  if (isDb) {
-    const idx = DB_WEIGHTS.findIndex(w => w >= cur);
-    s.weight = String(dir > 0 ? DB_WEIGHTS[Math.min(DB_WEIGHTS.length-1, idx === -1 ? 0 : (DB_WEIGHTS[idx]===cur?idx+1:idx))] : DB_WEIGHTS[Math.max(0, (idx === -1 ? DB_WEIGHTS.length-1 : idx-1))]);
-  } else {
-    s.weight = String(Math.max(0, cur + dir * (cur >= 80 ? 5 : 2.5)));
-  }
-  save(); render();
-}
-
-function exportJSON() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-  a.download = `bento-rutina-${monthKey()}.json`; a.click(); toast("JSON exportado");
-}
-function importJSON(e) {
-  const f = e.target.files[0]; if (!f) return;
-  const r = new FileReader(); r.onload = ev => {
-    try { state = normalize(JSON.parse(ev.target.result)); save(); render(); toast("JSON importado"); }
-    catch (_) { alert("JSON no válido"); }
-  }; r.readAsText(f);
-}
-function resetData() {
-  if (!confirm("¿Restablecer a los datos base?")) return;
-  localStorage.removeItem(STORAGE_KEY); state = normalize(PRELOADED); save(); render(); toast("Restablecido");
-}
-
+function addMuscle(){const inp=document.getElementById("newMuscleInput"),name=inp.value.trim();if(!name)return;if(!state.exercises[name])state.exercises[name]=[];inp.value="";save();renderLibrary();toast(`Músculo "${name}" añadido`);}
+function addExercise(){const m=document.getElementById("newExMuscle").value,inp=document.getElementById("newExName"),name=inp.value.trim();if(!m||!name)return;if(!state.exercises[m].includes(name))state.exercises[m].push(name);inp.value="";save();renderLibrary();toast("Ejercicio añadido");}
+function delExercise(m,idx){if(state.exercises[m].length<=1)return toast("Deja al menos 1 ejercicio");state.exercises[m].splice(idx,1);save();renderLibrary();}
+function exportJSON(){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`bento-${monthKey()}.json`;a.click();toast("Exportado");}
+function importJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{state=normalize(JSON.parse(ev.target.result));save();render();toast("Importado");}catch(_){alert("JSON no válido");}};r.readAsText(f);}
+function resetData(){if(!confirm("¿Restablecer datos base?"))return;localStorage.removeItem(STORAGE_KEY);state=normalize(PRELOADED);save();render();toast("Restablecido");}
 render();
 </script>
 </body>
