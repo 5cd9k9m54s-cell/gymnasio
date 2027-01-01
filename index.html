@@ -243,8 +243,8 @@
   .sb-stat-val { font-size: 1.15rem; font-weight: 800; color: var(--text); }
   .sb-stat-sub { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
   .sb-backdrop {
-    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.28);
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 24;
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.26);
+    z-index: 24; pointer-events: none;
   }
   .sb-backdrop.open { display: block; }
   .menu-toggle { display: none; }
@@ -271,6 +271,7 @@
     .sb-backdrop.open {
       display: block;
       z-index: 55;
+      pointer-events: auto;
     }
   }
 
@@ -495,7 +496,7 @@
   <button class="tab" data-tab="objetivo" onclick="switchTab('objetivo')">Objetivo</button>
   <button class="tab" data-tab="config" onclick="switchTab('config')">Configuración</button>
 </div>
-<div class="sb-backdrop" id="sbBackdrop" onclick="closeSidebar()" ontouchstart="closeSidebar()"></div>
+<div class="sb-backdrop" id="sbBackdrop" onclick="closeSidebar()"></div>
 <div class="app-shell">
   <aside class="sidebar" id="glassSidebar">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px 4px;">
@@ -906,8 +907,11 @@ function toggleSidebar(ev){
     sb.style.transform = "translate3d(0, 0, 0)";
     sb.style.visibility = "visible";
     sb.style.pointerEvents = "auto";
-    bd.classList.add("open");
-    bd.style.display = "block";
+    if (window.innerWidth <= 900) {
+      bd.classList.add("open");
+      bd.style.display = "block";
+      bd.style.pointerEvents = "auto";
+    }
   } else {
     closeSidebar();
   }
@@ -924,7 +928,8 @@ function closeSidebar(){
   }
   if (bd) {
     bd.classList.remove("open");
-    bd.style.display = "none";
+    bd.style.display = "";
+    bd.style.pointerEvents = "none";
   }
 }
 function syncSidebarStats(m, doneSessions, assignedSessions){
@@ -1734,6 +1739,9 @@ document.addEventListener("pointerdown", (e) => {
   }
 }, { passive: true });
 
+
+closeSidebar();
+window.addEventListener("resize", () => { if (window.innerWidth > 900) closeSidebar(); });
 render();
 </script>
 </body>
