@@ -421,6 +421,51 @@
   .bat-lbl { font-size: 0.62rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
   .sb-bat-item.active .bat-lbl { color: #0369a1; }
 
+  /* Liquid Heart Diary in Sidebar */
+  .sb-heart-card {
+    background: rgba(255,255,255,0.68);
+    border: 1px solid rgba(255,255,255,0.92);
+    border-radius: 16px;
+    padding: 11px 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .sb-heart-strip {
+    display: flex; gap: 8px; overflow-x: auto;
+    padding-bottom: 4px; scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sb-heart-item {
+    flex: 0 0 54px; scroll-snap-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 7px 4px; border-radius: 14px;
+    background: rgba(255,255,255,0.62); border: 1.5px solid rgba(255,255,255,0.9);
+    cursor: pointer; transition: all .18s ease;
+  }
+  .sb-heart-item.active {
+    background: #fff; border-color: #e11d48;
+    box-shadow: 0 6px 14px rgba(225,29,72,0.16);
+    transform: translateY(-1px);
+  }
+  .sb-heart-item.full {
+    border-color: #059669;
+  }
+  .heart-svg {
+    width: 34px; height: 34px; overflow: visible;
+    filter: drop-shadow(0 2px 4px rgba(15,23,42,0.08));
+  }
+  .heart-outline {
+    fill: rgba(15,23,42,0.04);
+    stroke: #94a3b8;
+    stroke-width: 2.2;
+    transition: stroke .2s ease;
+  }
+  .sb-heart-item.active .heart-outline { stroke: #e11d48; }
+  .sb-heart-item.full .heart-outline { stroke: #059669; }
+  .heart-pct { font-size: 0.65rem; font-weight: 800; color: var(--text-2); }
+  .heart-lbl { font-size: 0.62rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .sb-heart-item.active .heart-lbl { color: #be123c; }
+
+
 </style>
 </head>
 <body>
@@ -470,6 +515,14 @@
       </div>
       <div class="sb-battery-strip" id="sbBatteryStrip"></div>
       <div class="sb-stat-sub" id="sbBatHint">Desliza y toca un día para ver su carga</div>
+    </div>
+    <div class="sb-heart-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="sb-section-label" style="padding:0;margin:0;">Diario de pasos</div>
+        <span class="badge" id="sbHeartSummary">0% hoy</span>
+      </div>
+      <div class="sb-heart-strip" id="sbHeartStrip"></div>
+      <div class="sb-stat-sub" id="sbHeartHint">Desliza y toca un día para ver su meta</div>
     </div>
     <div class="sb-prog-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -798,7 +851,7 @@ function render(){
   const assignedSessions=Object.values(m.calendar).filter(c=>c&&c.session).length;
   document.getElementById("monthSummary").textContent=`${doneSessions} completadas • ${assignedSessions} asignadas`;
   syncSidebarStats(m,doneSessions,assignedSessions);
-  renderCalendar(m,dim);renderDayWorkout(m);renderSteps(m);renderBatteryDiary(m,dim);renderRoutine(m);renderLibrary();renderProgressionSidebar(m);renderCoach(m);renderGoalMode(m);
+  renderCalendar(m,dim);renderDayWorkout(m);renderSteps(m);renderBatteryDiary(m,dim);renderHeartDiary(m,dim);renderRoutine(m);renderLibrary();renderProgressionSidebar(m);renderCoach(m);renderGoalMode(m);
 }
 function renderCalendar(m,dim){
   const grid=document.getElementById("calendarGrid");grid.innerHTML="";
@@ -934,6 +987,62 @@ function renderBatteryDiary(m, dim) {
 
   if (summary) summary.textContent = `${selectedPct}% hoy`;
   const activeEl = strip.querySelector(".sb-bat-item.active");
+  if (activeEl) activeEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+}
+function renderHeartDiary(m, dim) {
+  const strip = document.getElementById("sbHeartStrip");
+  const summary = document.getElementById("sbHeartSummary");
+  if (!strip) return;
+
+  const goal = Math.max(1, Number(state.stepGoal || 8000));
+  const stepDays = Object.keys(m.steps || {})
+    .map(Number)
+    .filter(d => d >= 1 && d <= dim && Number(m.steps[d] || 0) > 0);
+  const calDays = Object.keys(m.calendar || {})
+    .map(Number)
+    .filter(d => d >= 1 && d <= dim && m.calendar[d] && m.calendar[d].session);
+
+  const daysSet = new Set([...stepDays, ...calDays, selectedDay]);
+  const days = Array.from(daysSet).sort((a,b) => a - b);
+
+  let selectedPct = 0;
+  strip.innerHTML = days.map((d, idx) => {
+    const val = Number((m.steps && m.steps[d]) || 0);
+    const pct = Math.min(100, Math.round((val / goal) * 100));
+    if (d === selectedDay) selectedPct = pct;
+    const isFull = pct >= 100;
+    const isActive = d === selectedDay;
+    const clipId = `heartClip_${monthKey()}_${d}_${idx}`;
+    const waveY = 30 - (pct / 100) * 28;
+    const fillColor = isFull ? "#059669" : "#e11d48";
+    const fillColorTop = isFull ? "#34d399" : "#fb7185";
+    const heartPath = "M18 31.2 C18 31.2 4 22.1 4 12.2 C4 7.3 7.8 3.8 12.2 3.8 C15.1 3.8 17.1 5.3 18 7.3 C18.9 5.3 20.9 3.8 23.8 3.8 C28.2 3.8 32 7.3 32 12.2 C32 22.1 18 31.2 18 31.2 Z";
+    return `<button class="sb-heart-item ${isActive?"active":""} ${isFull?"full":""}" onclick="selectedDay=${d};render();closeSidebar();" title="Día ${d} · ${val.toLocaleString("es-ES")} / ${goal.toLocaleString("es-ES")} pasos">
+      <div class="heart-lbl">D${d}</div>
+      <svg class="heart-svg" viewBox="0 0 36 35" aria-hidden="true">
+        <defs>
+          <clipPath id="${clipId}">
+            <path d="${heartPath}"></path>
+          </clipPath>
+          <linearGradient id="hg_${clipId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${fillColorTop}" />
+            <stop offset="100%" stop-color="${fillColor}" />
+          </linearGradient>
+        </defs>
+        <path class="heart-outline" d="${heartPath}"></path>
+        <g clip-path="url(#${clipId})">
+          <rect x="0" y="${waveY}" width="36" height="36" fill="url(#hg_${clipId})" style="transition: y .45s cubic-bezier(.22,1,.36,1);"></rect>
+          <path d="M-18 ${waveY} Q-9 ${waveY-3.2} 0 ${waveY} T18 ${waveY} T36 ${waveY} T54 ${waveY} L54 38 L-18 38 Z" fill="rgba(255,255,255,0.34)">
+            <animateTransform attributeName="transform" type="translate" from="0 0" to="18 0" dur="2.8s" repeatCount="indefinite" />
+          </path>
+        </g>
+      </svg>
+      <div class="heart-pct">${pct}%</div>
+    </button>`;
+  }).join("");
+
+  if (summary) summary.textContent = `${selectedPct}% hoy`;
+  const activeEl = strip.querySelector(".sb-heart-item.active");
   if (activeEl) activeEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
 }
 function openDayModal(day){modalDay=day;const info=ensureMonth().calendar[day]||{};document.getElementById("modalTitle").textContent=`Día ${day}`;document.getElementById("modalSession").value=info.session||"";document.getElementById("modalWeek").value=info.week||1;document.getElementById("modalDone").checked=Boolean(info.done);document.getElementById("dayModal").style.display="flex";}
@@ -1139,21 +1248,45 @@ function renderProgressionSidebar(m) {
 
 function applyProgressionToCurrent() {
   const m = ensureMonth();
-  const targetWeek = cycleWeek <= 4 ? cycleWeek : 4;
-  const slots = (m.weeks[targetWeek] && m.weeks[targetWeek][activeDay]) || [];
-  if (!slots.length) return toast("No hay ejercicios para actualizar");
-  m.weeks[targetWeek][activeDay] = slots.map(s => {
-    const p = calcExerciseProgression(s, cycleWeek);
-    const next = Object.assign({}, s, { done: false });
-    if (p.weight !== "") next.weight = p.weight;
-    if (p.reps !== "") next.reps = p.reps;
-    if (p.minutes) next.minutes = p.minutes;
-    if (p.seconds) next.seconds = p.seconds;
-    return next;
+  const srcSlots = (m.weeks[activeWeek] && m.weeks[activeWeek][activeDay]) || [];
+  if (!srcSlots.length) return toast("No hay ejercicios para actualizar");
+
+  const hasRealContent = (arr) => Array.isArray(arr) && arr.some(s =>
+    Boolean(s && (s.weight || s.sets || s.minutes || s.seconds || (s.exercise && s.exercise !== "Hip Thrust con barra")))
+  );
+
+  // Si la semana activa es la 1 (o tiene datos reales), calculamos desde ella; si está vacía/placeholder, buscamos la última semana con datos
+  let baseSlots = srcSlots;
+  if (!hasRealContent(srcSlots)) {
+    for (let w = activeWeek - 1; w >= 1; w--) {
+      const cand = m.weeks[w] && m.weeks[w][activeDay];
+      if (hasRealContent(cand)) { baseSlots = cand; break; }
+    }
+  }
+
+  const targetWeeks = cycleWeek === 6 ? [4] : [activeWeek];
+  let updatedCount = 0;
+
+  targetWeeks.forEach(tw => {
+    m.weeks[tw][activeDay] = baseSlots.map(s => {
+      const p = calcExerciseProgression(s, cycleWeek);
+      const next = Object.assign({}, s, { done: false });
+      if (p.weight !== "") next.weight = p.weight;
+      if (p.reps !== "") next.reps = p.reps;
+      if (p.minutes) next.minutes = p.minutes;
+      if (p.seconds) next.seconds = p.seconds;
+      updatedCount++;
+      return next;
+    });
   });
+
   save();
   render();
-  toast(cycleWeek === 6 ? `Descarga aplicada a S${targetWeek} · ${activeDay}` : `Progresión S${cycleWeek} aplicada`);
+  toast(
+    cycleWeek === 6
+      ? `Descarga aplicada a S4 · ${activeDay} (${updatedCount} ej.)`
+      : `Progresión S${cycleWeek} aplicada a S${targetWeeks[0]} · ${activeDay} (${updatedCount} ej.)`
+  );
 }
 
 function renderCoach(m) {
