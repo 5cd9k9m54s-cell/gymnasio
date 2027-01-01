@@ -1267,7 +1267,7 @@ function renderProgressionSidebar(m) {
     badgeEl.className = "badge" + (isDel ? " prog-pill deload" : "");
   }
   if (applyBtn) {
-    applyBtn.textContent = isDel ? "Aplicar descarga (S4)" : `Aplicar S${cycleWeek} a S1–S4`;
+    applyBtn.textContent = isDel ? "Aplicar descarga (D1–D4)" : `Aplicar S${cycleWeek} (D1–D4)`;
   }
   const gStats = getGlobalCycleStats();
   if (hintEl) {
@@ -1297,70 +1297,74 @@ function applyProgressionToCurrent() {
     Boolean(s && (s.weight || s.sets || s.minutes || s.seconds || (s.exercise && s.exercise !== "Hip Thrust con barra")))
   );
 
-  // Buscar la mejor base de ejercicios para el día activo (semana activa, o anterior/siguiente si está vacía)
-  let baseSlots = (m.weeks[activeWeek] && m.weeks[activeWeek][activeDay]) || [];
-  if (!hasRealContent(baseSlots)) {
-    for (let w = activeWeek - 1; w >= 1; w--) {
-      const cand = m.weeks[w] && m.weeks[w][activeDay];
-      if (hasRealContent(cand)) { baseSlots = cand; break; }
-    }
-  }
-  if (!hasRealContent(baseSlots)) {
-    for (let w = 1; w <= 4; w++) {
-      const cand = m.weeks[w] && m.weeks[w][activeDay];
-      if (hasRealContent(cand)) { baseSlots = cand; break; }
-    }
-  }
-  if (!baseSlots.length) return toast("No hay ejercicios para actualizar");
-
   const isDel = cycleWeek === 6;
   const targetWeeks = isDel ? [4] : [1, 2, 3, 4];
+  const dayIds = DAYS.map(d => d.id); // D1, D2, D3, D4
   let updatedCount = 0;
 
-  targetWeeks.forEach(tw => {
-    const effCycle = isDel ? 6 : Math.max(1, Math.min(4, tw + (cycleWeek - 1)));
-    const currentDaySlots = (m.weeks[tw] && m.weeks[tw][activeDay]) || [];
-    const sourceForWeek = (tw === activeWeek || !hasRealContent(currentDaySlots)) ? baseSlots : currentDaySlots;
-
-    m.weeks[tw][activeDay] = sourceForWeek.map(s => {
-      const p = calcExerciseProgression(s, effCycle);
-      const next = Object.assign({}, s, { done: false });
-      if (p.weight !== "") next.weight = p.weight;
-      if (p.reps !== "") next.reps = p.reps;
-      if (p.minutes) next.minutes = p.minutes;
-      if (p.seconds) next.seconds = p.seconds;
-      updatedCount++;
-      return next;
-    });
-  });
-
-  // También sincronizar el mes siguiente si existe y tiene huecos vacíos para D1-D4
   const nextDate = new Date(curDate.getFullYear(), curDate.getMonth() + 1, 1);
   const nextMk = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, "0")}`;
-  if (state.months[nextMk] && state.months[nextMk].weeks) {
-    targetWeeks.forEach(tw => {
-      const effCycle = cycleWeek === 6 ? 6 : Math.min(5, Math.max(cycleWeek, tw));
-      const nextSlots = state.months[nextMk].weeks[tw] && state.months[nextMk].weeks[tw][activeDay];
-      if (Array.isArray(nextSlots) && nextSlots.length) {
-        state.months[nextMk].weeks[tw][activeDay] = (m.weeks[tw][activeDay] || baseSlots).map(s => {
-          const p = calcExerciseProgression(s, effCycle);
-          const next = Object.assign({}, s, { done: false });
-          if (p.weight !== "") next.weight = p.weight;
-          if (p.reps !== "") next.reps = p.reps;
-          if (p.minutes) next.minutes = p.minutes;
-          if (p.seconds) next.seconds = p.seconds;
-          return next;
-        });
+
+  dayIds.forEach(dId => {
+    let baseSlots = (m.weeks[activeWeek] && m.weeks[activeWeek][dId]) || [];
+    if (!hasRealContent(baseSlots)) {
+      for (let w = activeWeek - 1; w >= 1; w--) {
+        const cand = m.weeks[w] && m.weeks[w][dId];
+        if (hasRealContent(cand)) { baseSlots = cand; break; }
       }
+    }
+    if (!hasRealContent(baseSlots)) {
+      for (let w = 1; w <= 4; w++) {
+        const cand = m.weeks[w] && m.weeks[w][dId];
+        if (hasRealContent(cand)) { baseSlots = cand; break; }
+      }
+    }
+    if (!baseSlots.length) return;
+
+    targetWeeks.forEach(tw => {
+      const effCycle = isDel ? 6 : Math.max(1, Math.min(4, tw + (cycleWeek - 1)));
+      const currentDaySlots = (m.weeks[tw] && m.weeks[tw][dId]) || [];
+      const sourceForWeek = (tw === activeWeek || !hasRealContent(currentDaySlots)) ? baseSlots : currentDaySlots;
+
+      m.weeks[tw][dId] = sourceForWeek.map(s => {
+        const p = calcExerciseProgression(s, effCycle);
+        const next = Object.assign({}, s, { done: false });
+        if (p.weight !== "") next.weight = p.weight;
+        if (p.reps !== "") next.reps = p.reps;
+        if (p.minutes) next.minutes = p.minutes;
+        if (p.seconds) next.seconds = p.seconds;
+        updatedCount++;
+        return next;
+      });
     });
-  }
+
+    if (state.months[nextMk] && state.months[nextMk].weeks) {
+      targetWeeks.forEach(tw => {
+        const effCycle = isDel ? 6 : Math.min(5, Math.max(cycleWeek, tw));
+        const nextSlots = state.months[nextMk].weeks[tw] && state.months[nextMk].weeks[tw][dId];
+        if (Array.isArray(nextSlots) && nextSlots.length) {
+          state.months[nextMk].weeks[tw][dId] = (m.weeks[tw][dId] || baseSlots).map(s => {
+            const p = calcExerciseProgression(s, effCycle);
+            const next = Object.assign({}, s, { done: false });
+            if (p.weight !== "") next.weight = p.weight;
+            if (p.reps !== "") next.reps = p.reps;
+            if (p.minutes) next.minutes = p.minutes;
+            if (p.seconds) next.seconds = p.seconds;
+            return next;
+          });
+        }
+      });
+    }
+  });
+
+  if (!updatedCount) return toast("No hay ejercicios para actualizar");
 
   save();
   render();
   toast(
-    cycleWeek === 6
-      ? `Descarga aplicada a S4 · ${activeDay} (${updatedCount} ej.)`
-      : `Progresión S${cycleWeek} aplicada a S1–S4 · ${activeDay} (${updatedCount} ej.)`
+    isDel
+      ? `Descarga aplicada a S4 · D1–D4 (${updatedCount} ej.)`
+      : `Progresión S${cycleWeek} aplicada a S1–S4 · D1–D4 (${updatedCount} ej.)`
   );
 }
 
