@@ -481,6 +481,7 @@
   </div>
   <div class="actions">
     <button class="btn" id="soundBtn" onclick="toggleSound()" title="Sonido de gota">💧 On</button>
+    <button class="btn" id="hapticBtn" onclick="toggleHaptic()" title="Vibración háptica">📳 On</button>
     <button class="btn" onclick="exportJSON()">Exportar</button>
     <button class="btn" onclick="document.getElementById('importFile').click()">Importar</button>
     <input type="file" id="importFile" accept=".json" class="hidden" onchange="importJSON(event)" />
@@ -736,8 +737,8 @@ const DB_WEIGHTS = [1,2,3,4,5,6,7,7.5,8,9,10,12.5,15,17.5,20,22.5,25,27.5,30,32.
 
 
 let hapticEnabled = true;
-function vibrateTap(pattern = 8) {
-  if (!hapticEnabled || !soundEnabled) return;
+function vibrateTap(pattern = 9) {
+  if (!hapticEnabled) return;
   try {
     if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
       navigator.vibrate(pattern);
@@ -750,7 +751,9 @@ function getAudioCtx() {
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!Ctx) return null;
   if (!audioCtx) audioCtx = new Ctx();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
   return audioCtx;
 }
 function playSoftClick() {
@@ -776,29 +779,33 @@ function playSoftClick() {
   } catch (e) {}
 }
 function playDropSound() {
+  vibrateTap([8, 22, 12]);
   if (!soundEnabled) return;
-  vibrateTap([6, 22, 10]);
   try {
     const ctx = getAudioCtx();
     if (!ctx) return;
-    const now = ctx.currentTime;
-    // Soft tactile micro-click
-    playSoftClick();
-    // Delicate water droplet (short pitch-swept sine + airy bandpass)
-    const osc = ctx.createOscillator();
-    const filter = ctx.createBiquadFilter();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(380, now + 0.015);
-    osc.frequency.exponentialRampToValueAtTime(860, now + 0.095);
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(920, now + 0.015);
-    filter.Q.setValueAtTime(5.5, now + 0.015);
-    gain.gain.setValueAtTime(0.0001, now + 0.015);
-    gain.gain.linearRampToValueAtTime(0.085, now + 0.028);
-    gain.gain.exponentialRampToValueAtTime(0.0004, now + 0.14);
-    osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
-    osc.start(now + 0.015); osc.stop(now + 0.15);
+    const startDrop = () => {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now + 0.01);
+      osc.frequency.exponentialRampToValueAtTime(980, now + 0.105);
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1050, now + 0.01);
+      filter.Q.setValueAtTime(4.2, now + 0.01);
+      gain.gain.setValueAtTime(0.0001, now + 0.01);
+      gain.gain.linearRampToValueAtTime(0.16, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.16);
+      osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      osc.start(now + 0.01); osc.stop(now + 0.17);
+    };
+    if (ctx.state === 'suspended') {
+      ctx.resume().then(startDrop).catch(() => {});
+    } else {
+      startDrop();
+    }
   } catch (e) {}
 }
 function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(window._t);window._t=setTimeout(()=>el.classList.remove("show"),1800);}
@@ -827,16 +834,6 @@ function ensureMonth(mk=monthKey()){
 }
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}const b=document.getElementById("saveBadge");b.textContent="Guardado ✓";playDropSound();setTimeout(()=>b.textContent="Guardado",900);}
 function switchTab(tab){playSoftClick();document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));document.querySelectorAll(".sb-item").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));["dashboard","rutina","biblioteca","coach","objetivo"].forEach(id=>document.getElementById("tab-"+id).classList.toggle("hidden",id!==tab));
-document.addEventListener("pointerdown", (e) => {
-  const target = e.target.closest("button, .pill, .tab, .sb-item, .sb-cyc, .step, .ex-check, .cal-cell");
-  if (!target) return;
-  if (target.classList.contains("ex-check")) {
-    vibrateTap([8, 18, 12]);
-  } else {
-    vibrateTap(7);
-  }
-}, { passive: true });
-
 render();}
 let soundEnabled = true;
 function toggleSound() {
@@ -1626,6 +1623,26 @@ function renderGoalMode(m) {
   planEl.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">` +
     bullets.map(([t,d])=>`<div class="prog-row"><div style="font-weight:800;font-size:0.86rem;">${t}</div><div class="card-sub">${d}</div></div>`).join("") + `</div>`;
 }
+
+
+function toggleHaptic() {
+  hapticEnabled = !hapticEnabled;
+  const btn = document.getElementById("hapticBtn");
+  if (btn) btn.textContent = hapticEnabled ? "📳 On" : "📴 Off";
+  if (hapticEnabled) vibrateTap([10, 20, 12]);
+  toast(hapticEnabled ? "Vibración activada" : "Vibración desactivada");
+}
+document.addEventListener("pointerdown", (e) => {
+  const ctx = getAudioCtx();
+  if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+  const target = e.target.closest("button, .pill, .tab, .sb-item, .sb-cyc, .step, .ex-check, .cal-cell");
+  if (!target) return;
+  if (target.classList.contains("ex-check")) {
+    vibrateTap([9, 20, 14]);
+  } else {
+    vibrateTap(8);
+  }
+}, { passive: true });
 
 render();
 </script>
