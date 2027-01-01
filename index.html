@@ -251,22 +251,26 @@
   .nav.desktop-hidden-nav { display: none; }
   .main-content { flex: 1; min-width: 0; }
   @media (max-width: 900px) {
-    .menu-toggle { display: inline-flex; }
+    .menu-toggle { display: inline-flex; position: relative; z-index: 50; }
     .nav { display: none !important; }
-    .sidebar {
+    aside.sidebar {
       position: fixed; left: 12px; top: 68px;
       height: calc(100dvh - 82px); width: min(304px, calc(100vw - 24px));
-      margin: 0; z-index: 40;
-      transform: translateX(calc(-100% - 48px));
+      margin: 0; z-index: 60;
+      transform: translate3d(-120%, 0, 0);
       visibility: hidden;
       pointer-events: none;
-      background: rgba(255, 255, 255, 0.9);
-      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.98);
     }
-    .sidebar.open {
-      transform: translateX(0);
+    aside.sidebar.open {
+      transform: translate3d(0, 0, 0);
       visibility: visible;
       pointer-events: auto;
+    }
+    .sb-backdrop.open {
+      display: block;
+      z-index: 55;
     }
   }
 
@@ -475,7 +479,7 @@
 <body>
 <header>
   <div class="brand">
-    <button class="btn menu-toggle" onclick="toggleSidebar()" aria-label="Menú">☰</button>
+    <button class="btn menu-toggle" onclick="toggleSidebar(event)" aria-label="Menú">☰</button>
     <h1>Bento • 4 Días</h1>
     <span class="badge" id="saveBadge">Guardado</span>
   </div>
@@ -887,10 +891,15 @@ function toggleSound() {
   syncConfigUI();
   toast(soundEnabled ? "Gotas suaves activadas" : "Sonido silenciado");
 }
-function toggleSidebar(){
-  playSoftClick();
-  document.getElementById("glassSidebar").classList.toggle("open");
-  document.getElementById("sbBackdrop").classList.toggle("open");
+function toggleSidebar(ev){
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  const sb = document.getElementById("glassSidebar");
+  const bd = document.getElementById("sbBackdrop");
+  if (!sb || !bd) return;
+  const willOpen = !sb.classList.contains("open");
+  sb.classList.toggle("open", willOpen);
+  bd.classList.toggle("open", willOpen);
+  try { playSoftClick(); } catch (e) {}
 }
 function closeSidebar(){
   document.getElementById("glassSidebar").classList.remove("open");
