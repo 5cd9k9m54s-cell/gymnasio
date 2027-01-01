@@ -756,66 +756,47 @@ const CYCLE_ORDER = [
   {week:3,session:"D1"},{week:3,session:"D2"},{week:3,session:"D3"},{week:3,session:"D4"},
   {week:4,session:"D1"},{week:4,session:"D2"},{week:4,session:"D3"},{week:4,session:"D4"}
 ];
-function shiftCalendarChainFrom(m, startDay, anchorInfo, mode){
+function resequenceCalendarFrom(m, startDay, anchorInfo, keepMaxSessions){
   const dim = new Date(curDate.getFullYear(), curDate.getMonth()+1, 0).getDate();
-  const days = Object.keys(m.calendar)
-    .map(Number)
-    .filter(d => d >= startDay && d <= dim && m.calendar[d] && m.calendar[d].session)
-    .sort((a,b) => a - b);
-  if (!days.length) return;
+  const maxSlots = keepMaxSessions || CYCLE_ORDER.length;
 
-  const anchor = anchorInfo || m.calendar[startDay - 1];
+  // Recoger todos los días asignados antes de startDay para conocer el último ciclo usado
+  const prevDays = Object.keys(m.calendar)
+    .map(Number)
+    .filter(d => d < startDay && m.calendar[d] && m.calendar[d].session)
+    .sort((a,b) => a - b);
+
   let startIdx = 0;
-  if (anchor && anchor.session) {
-    const found = CYCLE_ORDER.findIndex(x => x.week === Number(anchor.week || 1) && x.session === anchor.session);
+  if (anchorInfo && anchorInfo.session) {
+    const found = CYCLE_ORDER.findIndex(x => x.week === Number(anchorInfo.week || 1) && x.session === anchorInfo.session);
+    if (found !== -1) startIdx = (found + 1) % CYCLE_ORDER.length;
+  } else if (prevDays.length) {
+    const lastPrev = m.calendar[prevDays[prevDays.length - 1]];
+    const found = CYCLE_ORDER.findIndex(x => x.week === Number(lastPrev.week || 1) && x.session === lastPrev.session);
     if (found !== -1) startIdx = (found + 1) % CYCLE_ORDER.length;
   }
 
-  // Capturar el bloque contiguo de sesiones para desplazarlo sin pisar huecos de descanso lejanos
-  const chain = [];
-  let expected = days[0];
-  for (const d of days) {
-    if (d === expected || chain.length === 0) {
-      chain.push({ day: d, done: Boolean(m.calendar[d].done) });
-      expected = d + 1;
-    } else if (d - chain[chain.length - 1].day <= 2) {
-      chain.push({ day: d, done: Boolean(m.calendar[d].done) });
-      expected = d + 1;
-    } else {
-      break;
-    }
-  }
+  // Días asignados desde startDay en adelante (conservando sus fechas/huecos de descanso)
+  const targetDays = Object.keys(m.calendar)
+    .map(Number)
+    .filter(d => d >= startDay && d <= dim && m.calendar[d] && m.calendar[d].session)
+    .sort((a,b) => a - b);
 
-  if (mode === "insert") {
-    // Desplazar hacia adelante (ej. añadir el 2 -> el 3 pasa a D2, el 5 a D3, etc.)
-    const snapshots = chain.map(item => ({
-      done: item.done,
-      info: Object.assign({}, m.calendar[item.day])
-    }));
-    // Limpiar posiciones antiguas del chain que no vayan a ser sobrescritas
-    const targetDays = [];
-    for (let i = 0; i < snapshots.length; i++) {
-      const nextDay = chain[i].day + 1;
-      if (nextDay <= dim) targetDays.push({ day: nextDay, snap: snapshots[i] });
+  const alreadyCount = prevDays.length;
+  const remainingBudget = Math.max(0, maxSlots - alreadyCount);
+
+  let idx = startIdx;
+  let used = 0;
+  for (const d of targetDays) {
+    if (used >= remainingBudget) {
+      delete m.calendar[d];
+      continue;
     }
-    // Si el usuario asignó manualmente una sesión en startDay, renumerar la cadena desde anchor
-    let idx = startIdx;
-    for (const item of chain) {
-      const destDay = item.day + 1;
-      if (destDay > dim) continue;
-      const target = CYCLE_ORDER[idx % CYCLE_ORDER.length];
-      m.calendar[destDay] = { session: target.session, week: target.week, done: item.done };
-      idx++;
-    }
-  } else {
-    // Compactar hacia atrás al borrar
-    let idx = startIdx;
-    for (const d of days) {
-      const target = CYCLE_ORDER[idx % CYCLE_ORDER.length];
-      const oldDone = Boolean(m.calendar[d] && m.calendar[d].done);
-      m.calendar[d] = { session: target.session, week: target.week, done: oldDone };
-      idx++;
-    }
+    const target = CYCLE_ORDER[idx % CYCLE_ORDER.length];
+    const oldDone = Boolean(m.calendar[d] && m.calendar[d].done);
+    m.calendar[d] = { session: target.session, week: target.week, done: oldDone };
+    idx++;
+    used++;
   }
 }
 function saveDayModal(){
@@ -827,14 +808,14 @@ function saveDayModal(){
 
   if (!sess) {
     delete m.calendar[modalDay];
-    shiftCalendarChainFrom(m, modalDay + 1, m.calendar[modalDay - 1], "remove");
-    toast("Sesión borrada y calendario reordenado");
+    resequenceCalendarFrom(m, modalDay + 1, m.calendar[modalDay - 1], CYCLE_ORDER.length);
+    toast("Sesión borrada y 16 entrenos reordenados");
   } else {
     const newInfo = { session: sess, week, done };
     m.calendar[modalDay] = newInfo;
     if (!hadSessionBefore) {
-      shiftCalendarChainFrom(m, modalDay + 1, newInfo, "insert");
-      toast(`Añadido ${sess} en Día ${modalDay} y corridas las siguientes`);
+      resequenceCalendarFrom(m, modalDay + 1, newInfo, CYCLE_ORDER.length);
+      toast(`Añadido ${sess} en Día ${modalDay} · ciclo de 16 reordenado`);
     }
   }
   save(); closeDayModal(); render();
