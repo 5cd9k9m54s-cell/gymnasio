@@ -480,12 +480,7 @@
     <span class="badge" id="saveBadge">Guardado</span>
   </div>
   <div class="actions">
-    <button class="btn" id="soundBtn" onclick="toggleSound()" title="Sonido de gota">💧 On</button>
-    <button class="btn" id="hapticBtn" onclick="toggleHaptic()" title="Vibración háptica">📳 On</button>
-    <button class="btn" onclick="exportJSON()">Exportar</button>
-    <button class="btn" onclick="document.getElementById('importFile').click()">Importar</button>
     <input type="file" id="importFile" accept=".json" class="hidden" onchange="importJSON(event)" />
-    <button class="btn btn-danger" onclick="resetData()">Reset</button>
   </div>
 </header>
 <div class="nav">
@@ -494,6 +489,7 @@
   <button class="tab" data-tab="biblioteca" onclick="switchTab('biblioteca')">Biblioteca</button>
   <button class="tab" data-tab="coach" onclick="switchTab('coach')">Modo Coach</button>
   <button class="tab" data-tab="objetivo" onclick="switchTab('objetivo')">Objetivo</button>
+  <button class="tab" data-tab="config" onclick="switchTab('config')">Configuración</button>
 </div>
 <div class="sb-backdrop" id="sbBackdrop" onclick="closeSidebar()"></div>
 <div class="app-shell">
@@ -506,6 +502,7 @@
         <button class="sb-item" data-tab="biblioteca" onclick="switchTab('biblioteca');closeSidebar();"><span>📚 Biblioteca</span><span id="sbExCount" class="card-sub">0</span></button>
         <button class="sb-item" data-tab="coach" onclick="switchTab('coach');closeSidebar();"><span>🧠 Modo Coach</span><span id="sbCoachAlerts" class="card-sub">0</span></button>
         <button class="sb-item" data-tab="objetivo" onclick="switchTab('objetivo');closeSidebar();"><span>🎯 Objetivo</span><span id="sbGoalTag" class="card-sub">Recomp</span></button>
+        <button class="sb-item" data-tab="config" onclick="switchTab('config');closeSidebar();"><span>⚙️ Configuración</span><span class="card-sub">Datos</span></button>
       </div>
     </div>
     <div class="sb-stat">
@@ -716,6 +713,46 @@
       </div>
     </div>
   </section>
+  <section id="tab-config" class="hidden">
+    <div class="bento">
+      <div class="card span-6">
+        <div class="card-head">
+          <div><h2 class="card-title">Sonido y vibración</h2><div class="card-sub">Preferencias guardadas automáticamente</div></div>
+          <span class="badge" id="cfgAudioBadge">Activo</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="prog-row" style="flex-direction:row;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-weight:800;font-size:0.88rem;">💧 Sonido de gota</div>
+              <div class="card-sub">Feedback suave al guardar o completar</div>
+            </div>
+            <button class="btn" id="cfgSoundBtn" onclick="toggleSound()">💧 On</button>
+          </div>
+          <div class="prog-row" style="flex-direction:row;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-weight:800;font-size:0.88rem;">📳 Vibración háptica</div>
+              <div class="card-sub">Activa aunque tengas el sonido en silencio</div>
+            </div>
+            <button class="btn" id="cfgHapticBtn" onclick="toggleHaptic()">📳 On</button>
+          </div>
+        </div>
+      </div>
+      <div class="card span-6">
+        <div class="card-head">
+          <div><h2 class="card-title">Copia de seguridad y datos</h2><div class="card-sub">Exportar, importar o restablecer</div></div>
+          <span class="badge">JSON</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" style="flex:1;" onclick="exportJSON()">Exportar JSON</button>
+            <button class="btn" style="flex:1;" onclick="document.getElementById('importFile').click()">Importar JSON</button>
+          </div>
+          <button class="btn btn-danger" onclick="resetData()">Resetear datos base</button>
+          <div class="card-sub" id="cfgStorageInfo">Almacenamiento local activo en este dispositivo.</div>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
   </main>
 </div>
@@ -819,30 +856,35 @@ function normalize(raw){
     months[mk]={weeks,calendar:Object.assign({},mv.calendar||{}),steps:Object.assign({},mv.steps||{})};
   });
   const stepGoal=(raw&&raw.stepGoal)||(base&&base.stepGoal)||8000;
-  return {exercises,months,stepGoal:Number(stepGoal)||8000};
+  const soundEnabled=(raw&&typeof raw.soundEnabled==="boolean")?raw.soundEnabled:true;
+  const hapticEnabled=(raw&&typeof raw.hapticEnabled==="boolean")?raw.hapticEnabled:true;
+  return {exercises,months,stepGoal:Number(stepGoal)||8000,soundEnabled,hapticEnabled};
 }
 function loadState(){
   try{const s=localStorage.getItem(STORAGE_KEY)||localStorage.getItem("fitness_bento_clean_v3");if(s)return normalize(JSON.parse(s));}catch(e){}
   const init=normalize(PRELOADED);try{localStorage.setItem(STORAGE_KEY,JSON.stringify(init));}catch(e){}return init;
 }
 const _today=new Date();
-let state=loadState(),curDate=new Date(_today.getFullYear(),_today.getMonth(),1),selectedDay=_today.getDate(),activeWeek=1,activeDay="D1",modalDay=null;
+let state=loadState();soundEnabled=state.soundEnabled!==false;hapticEnabled=state.hapticEnabled!==false;curDate=new Date(_today.getFullYear(),_today.getMonth(),1),selectedDay=_today.getDate(),activeWeek=1,activeDay="D1",modalDay=null;
 function monthKey(d=curDate){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;}
 function ensureMonth(mk=monthKey()){
   if(!state.months[mk]){const weeks={};for(let w=1;w<=4;w++){weeks[w]={};DAYS.forEach(d=>weeks[w][d.id]=[]);}state.months[mk]={weeks,calendar:{},steps:{}};}
   if(!state.months[mk].steps)state.months[mk].steps={};return state.months[mk];
 }
-function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}const b=document.getElementById("saveBadge");b.textContent="Guardado ✓";playDropSound();setTimeout(()=>b.textContent="Guardado",900);}
-function switchTab(tab){playSoftClick();document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));document.querySelectorAll(".sb-item").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));["dashboard","rutina","biblioteca","coach","objetivo"].forEach(id=>document.getElementById("tab-"+id).classList.toggle("hidden",id!==tab));
+function save(){state.soundEnabled=soundEnabled;state.hapticEnabled=hapticEnabled;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}const b=document.getElementById("saveBadge");b.textContent="Guardado ✓";playDropSound();setTimeout(()=>b.textContent="Guardado",900);}
+function switchTab(tab){playSoftClick();document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));document.querySelectorAll(".sb-item").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));["dashboard","rutina","biblioteca","coach","objetivo","config"].forEach(id=>document.getElementById("tab-"+id).classList.toggle("hidden",id!==tab));
 render();}
 let soundEnabled = true;
 function toggleSound() {
   soundEnabled = !soundEnabled;
+  state.soundEnabled = soundEnabled;
   const btn = document.getElementById("soundBtn");
   const sbBtn = document.getElementById("sbSoundBtn");
   if (btn) btn.textContent = soundEnabled ? "💧 On" : "🔇 Off";
   if (sbBtn) sbBtn.textContent = soundEnabled ? "💧 Sonido: Suave" : "🔇 Silenciado";
   if (soundEnabled) playDropSound();
+  save();
+  syncConfigUI();
   toast(soundEnabled ? "Gotas suaves activadas" : "Sonido silenciado");
 }
 function toggleSidebar(){
@@ -882,7 +924,7 @@ function render(){
     window._deloadAutoNotified = true;
     setTimeout(() => toast("🔄 Llevas 5 ciclos de carga: ¡toca semana de descarga!"), 400);
   }
-  renderProgressionSidebar(m);renderCoach(m);renderGoalMode(m);
+  renderProgressionSidebar(m);renderCoach(m);renderGoalMode(m);syncConfigUI();
 }
 function renderCalendar(m,dim){
   const grid=document.getElementById("calendarGrid");grid.innerHTML="";
@@ -1625,11 +1667,26 @@ function renderGoalMode(m) {
 }
 
 
+
+function syncConfigUI(){
+  const sBtn=document.getElementById("cfgSoundBtn");
+  const hBtn=document.getElementById("cfgHapticBtn");
+  const sbBtn=document.getElementById("sbSoundBtn");
+  const badge=document.getElementById("cfgAudioBadge");
+  if(sBtn)sBtn.textContent=soundEnabled?"💧 On":"🔇 Off";
+  if(hBtn)hBtn.textContent=hapticEnabled?"📳 On":"📴 Off";
+  if(sbBtn)sbBtn.textContent=soundEnabled?"💧 Sonido: Suave":"🔇 Silenciado";
+  if(badge)badge.textContent=(soundEnabled||hapticEnabled)?"Activo":"Silencio";
+}
+
 function toggleHaptic() {
   hapticEnabled = !hapticEnabled;
+  state.hapticEnabled = hapticEnabled;
   const btn = document.getElementById("hapticBtn");
   if (btn) btn.textContent = hapticEnabled ? "📳 On" : "📴 Off";
   if (hapticEnabled) vibrateTap([10, 20, 12]);
+  save();
+  syncConfigUI();
   toast(hapticEnabled ? "Vibración activada" : "Vibración desactivada");
 }
 document.addEventListener("pointerdown", (e) => {
