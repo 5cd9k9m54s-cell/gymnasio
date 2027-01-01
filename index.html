@@ -60,7 +60,11 @@
     font-weight: 700; font-size: 0.78rem; box-shadow: var(--neu-btn);
     display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
   }
-  .btn:active { box-shadow: var(--neu-btn-active); transform: scale(0.97); }
+  .btn:active, .pill:active, .tab:active, .sb-item:active, .sb-cyc:active, .step:active {
+    box-shadow: var(--neu-btn-active);
+    transform: scale(0.97);
+    transition: transform .07s ease;
+  }
   .btn-primary { background: linear-gradient(135deg, #0284c7, #059669); color: #fff; border: none; }
   .btn-danger { color: var(--red); }
   .nav {
@@ -730,6 +734,17 @@ const PRELOADED = {"exercises": {"Glúteo": ["Hip Thrust con barra", "Hip Thrust
 const DAYS = [{id:"D1",label:"Día 1"},{id:"D2",label:"Día 2"},{id:"D3",label:"Día 3"},{id:"D4",label:"Día 4"}];
 const DB_WEIGHTS = [1,2,3,4,5,6,7,7.5,8,9,10,12.5,15,17.5,20,22.5,25,27.5,30,32.5,35,37.5,40,42.5,45,47.5,50];
 
+
+let hapticEnabled = true;
+function vibrateTap(pattern = 8) {
+  if (!hapticEnabled || !soundEnabled) return;
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(pattern);
+    }
+  } catch (e) {}
+}
+
 let audioCtx = null;
 function getAudioCtx() {
   const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -740,6 +755,7 @@ function getAudioCtx() {
 }
 function playSoftClick() {
   if (!soundEnabled) return;
+  vibrateTap(7);
   try {
     const ctx = getAudioCtx();
     if (!ctx) return;
@@ -761,6 +777,7 @@ function playSoftClick() {
 }
 function playDropSound() {
   if (!soundEnabled) return;
+  vibrateTap([6, 22, 10]);
   try {
     const ctx = getAudioCtx();
     if (!ctx) return;
@@ -809,7 +826,18 @@ function ensureMonth(mk=monthKey()){
   if(!state.months[mk].steps)state.months[mk].steps={};return state.months[mk];
 }
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}const b=document.getElementById("saveBadge");b.textContent="Guardado ✓";playDropSound();setTimeout(()=>b.textContent="Guardado",900);}
-function switchTab(tab){playSoftClick();document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));document.querySelectorAll(".sb-item").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));["dashboard","rutina","biblioteca","coach","objetivo"].forEach(id=>document.getElementById("tab-"+id).classList.toggle("hidden",id!==tab));render();}
+function switchTab(tab){playSoftClick();document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));document.querySelectorAll(".sb-item").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));["dashboard","rutina","biblioteca","coach","objetivo"].forEach(id=>document.getElementById("tab-"+id).classList.toggle("hidden",id!==tab));
+document.addEventListener("pointerdown", (e) => {
+  const target = e.target.closest("button, .pill, .tab, .sb-item, .sb-cyc, .step, .ex-check, .cal-cell");
+  if (!target) return;
+  if (target.classList.contains("ex-check")) {
+    vibrateTap([8, 18, 12]);
+  } else {
+    vibrateTap(7);
+  }
+}, { passive: true });
+
+render();}
 let soundEnabled = true;
 function toggleSound() {
   soundEnabled = !soundEnabled;
