@@ -274,7 +274,7 @@
     padding: 11px 12px;
     display: flex; flex-direction: column; gap: 8px;
   }
-  .sb-cycle-pills { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .sb-cycle-pills { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
   .sb-cyc {
     padding: 5px 0; border-radius: 9px; border: 1px solid var(--border);
     background: rgba(255,255,255,0.75); color: var(--text-2);
@@ -530,9 +530,9 @@
         <span class="badge" id="sbCycleBadge">S1 · Carga</span>
       </div>
       <div class="sb-cycle-pills" id="sbCyclePills"></div>
-      <div class="sb-stat-sub" id="sbCycleHint">5 sem carga · 1 sem descarga</div>
+      <div class="sb-stat-sub" id="sbCycleHint">4 semanas cargadas · D descarga</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn btn-primary" style="flex:1;padding:6px 8px;min-height:32px;font-size:0.74rem;" onclick="applyProgressionToCurrent()">Aplicar a S1–S4</button>
+        <button class="btn btn-primary" style="flex:1;padding:6px 8px;min-height:32px;font-size:0.74rem;" id="sbApplyProgBtn" onclick="applyProgressionToCurrent()">Aplicar a S1–S4</button>
         <button class="btn" style="padding:6px 8px;min-height:32px;font-size:0.74rem;" onclick="switchTab('coach');closeSidebar();">Coach</button>
       </div>
       <div id="sbProgPreview" style="max-height:190px;overflow-y:auto;"></div>
@@ -851,7 +851,13 @@ function render(){
   const assignedSessions=Object.values(m.calendar).filter(c=>c&&c.session).length;
   document.getElementById("monthSummary").textContent=`${doneSessions} completadas • ${assignedSessions} asignadas`;
   syncSidebarStats(m,doneSessions,assignedSessions);
-  renderCalendar(m,dim);renderDayWorkout(m);renderSteps(m);renderBatteryDiary(m,dim);renderHeartDiary(m,dim);renderRoutine(m);renderLibrary();renderProgressionSidebar(m);renderCoach(m);renderGoalMode(m);
+  renderCalendar(m,dim);renderDayWorkout(m);renderSteps(m);renderBatteryDiary(m,dim);renderHeartDiary(m,dim);renderRoutine(m);renderLibrary();const _gs = getGlobalCycleStats();
+  if (_gs.isDeloadNext && !window._deloadAutoNotified) {
+    cycleWeek = 6;
+    window._deloadAutoNotified = true;
+    setTimeout(() => toast("🔄 Llevas 5 ciclos de carga: ¡toca semana de descarga!"), 400);
+  }
+  renderProgressionSidebar(m);renderCoach(m);renderGoalMode(m);
 }
 function renderCalendar(m,dim){
   const grid=document.getElementById("calendarGrid");grid.innerHTML="";
@@ -1163,6 +1169,33 @@ function resetData(){if(!confirm("¿Restablecer datos base?"))return;localStorag
 
 let cycleWeek = 1; // 1..5 carga, 6 descarga
 
+function getGlobalCycleStats() {
+  const monthKeys = Object.keys(state.months || {}).sort();
+  let completedWeeks = 0;
+  const completedList = [];
+  monthKeys.forEach(mk => {
+    const mv = state.months[mk];
+    if (!mv || !mv.calendar) return;
+    const weekDone = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    Object.values(mv.calendar).forEach(entry => {
+      if (entry && entry.session && entry.done) {
+        const w = Number(entry.week || 1);
+        if (w >= 1 && w <= 4) weekDone[w]++;
+      }
+    });
+    for (let w = 1; w <= 4; w++) {
+      if (weekDone[w] >= 4) {
+        completedWeeks++;
+        completedList.push(`${mk} S${w}`);
+      }
+    }
+  });
+  const cyclePos = (completedWeeks % 6) + 1; // 1..5 carga, 6 descarga
+  const isDeloadNext = cyclePos === 6;
+  return { completedWeeks, completedList, cyclePos, isDeloadNext, loadDone: Math.min(5, completedWeeks % 6) };
+}
+
+
 function snapDumbbell(kg) {
   let best = DB_WEIGHTS[0], diff = Math.abs(kg - best);
   for (const w of DB_WEIGHTS) {
@@ -1217,19 +1250,31 @@ function renderProgressionSidebar(m) {
   const badgeEl = document.getElementById("sbCycleBadge");
   const hintEl = document.getElementById("sbCycleHint");
   const prevEl = document.getElementById("sbProgPreview");
+  const applyBtn = document.getElementById("sbApplyProgBtn");
   if (!pillsEl) return;
 
-  pillsEl.innerHTML = [1,2,3,4,5,6].map(w => {
+  if (cycleWeek === 5) cycleWeek = 4;
+  if (cycleWeek < 1 || cycleWeek > 6) cycleWeek = 1;
+
+  pillsEl.innerHTML = [1,2,3,4,6].map(w => {
     const isDel = w === 6;
-    return `<button class="sb-cyc ${isDel?"deload":""} ${w===cycleWeek?"active":""}" onclick="cycleWeek=${w};renderProgressionSidebar(ensureMonth());renderCoach(ensureMonth());">${isDel?"D6":"S"+w}</button>`;
+    return `<button class="sb-cyc ${isDel?"deload":""} ${w===cycleWeek?"active":""}" onclick="cycleWeek=${w};activeWeek=${isDel?4:w};renderProgressionSidebar(ensureMonth());renderCoach(ensureMonth());renderRoutine(ensureMonth());">${isDel?"D":"S"+w}</button>`;
   }).join("");
 
   const isDel = cycleWeek === 6;
   if (badgeEl) {
-    badgeEl.textContent = isDel ? "S6 · Descarga" : `S${cycleWeek} · Carga`;
+    badgeEl.textContent = isDel ? "D · Descarga" : `S${cycleWeek} · Carga`;
     badgeEl.className = "badge" + (isDel ? " prog-pill deload" : "");
   }
-  if (hintEl) hintEl.textContent = isDel ? "Descarga activa: -28% carga / volumen" : `Bloque ${cycleWeek}/5 de carga progresiva`;
+  if (applyBtn) {
+    applyBtn.textContent = isDel ? "Aplicar descarga (S4)" : `Aplicar S${cycleWeek} a S1–S4`;
+  }
+  const gStats = getGlobalCycleStats();
+  if (hintEl) {
+    hintEl.textContent = gStats.isDeloadNext
+      ? `Ciclo global: ${gStats.loadDone}/5 · ¡Toca descarga (-28%)!`
+      : `Ciclo global: ${gStats.loadDone}/5 semanas de carga hechas`;
+  }
 
   const slots = (m.weeks[activeWeek] && m.weeks[activeWeek][activeDay]) || [];
   if (!prevEl) return;
@@ -1248,28 +1293,37 @@ function renderProgressionSidebar(m) {
 
 function applyProgressionToCurrent() {
   const m = ensureMonth();
-  const srcSlots = (m.weeks[activeWeek] && m.weeks[activeWeek][activeDay]) || [];
-  if (!srcSlots.length) return toast("No hay ejercicios para actualizar");
-
   const hasRealContent = (arr) => Array.isArray(arr) && arr.some(s =>
     Boolean(s && (s.weight || s.sets || s.minutes || s.seconds || (s.exercise && s.exercise !== "Hip Thrust con barra")))
   );
 
-  // Si la semana activa es la 1 (o tiene datos reales), calculamos desde ella; si está vacía/placeholder, buscamos la última semana con datos
-  let baseSlots = srcSlots;
-  if (!hasRealContent(srcSlots)) {
+  // Buscar la mejor base de ejercicios para el día activo (semana activa, o anterior/siguiente si está vacía)
+  let baseSlots = (m.weeks[activeWeek] && m.weeks[activeWeek][activeDay]) || [];
+  if (!hasRealContent(baseSlots)) {
     for (let w = activeWeek - 1; w >= 1; w--) {
       const cand = m.weeks[w] && m.weeks[w][activeDay];
       if (hasRealContent(cand)) { baseSlots = cand; break; }
     }
   }
+  if (!hasRealContent(baseSlots)) {
+    for (let w = 1; w <= 4; w++) {
+      const cand = m.weeks[w] && m.weeks[w][activeDay];
+      if (hasRealContent(cand)) { baseSlots = cand; break; }
+    }
+  }
+  if (!baseSlots.length) return toast("No hay ejercicios para actualizar");
 
-  const targetWeeks = cycleWeek === 6 ? [4] : [activeWeek];
+  const isDel = cycleWeek === 6;
+  const targetWeeks = isDel ? [4] : [1, 2, 3, 4];
   let updatedCount = 0;
 
   targetWeeks.forEach(tw => {
-    m.weeks[tw][activeDay] = baseSlots.map(s => {
-      const p = calcExerciseProgression(s, cycleWeek);
+    const effCycle = isDel ? 6 : Math.max(1, Math.min(4, tw + (cycleWeek - 1)));
+    const currentDaySlots = (m.weeks[tw] && m.weeks[tw][activeDay]) || [];
+    const sourceForWeek = (tw === activeWeek || !hasRealContent(currentDaySlots)) ? baseSlots : currentDaySlots;
+
+    m.weeks[tw][activeDay] = sourceForWeek.map(s => {
+      const p = calcExerciseProgression(s, effCycle);
       const next = Object.assign({}, s, { done: false });
       if (p.weight !== "") next.weight = p.weight;
       if (p.reps !== "") next.reps = p.reps;
@@ -1280,12 +1334,33 @@ function applyProgressionToCurrent() {
     });
   });
 
+  // También sincronizar el mes siguiente si existe y tiene huecos vacíos para D1-D4
+  const nextDate = new Date(curDate.getFullYear(), curDate.getMonth() + 1, 1);
+  const nextMk = `${nextDate.getFullYear()}-${String(nextDate.getMonth() + 1).padStart(2, "0")}`;
+  if (state.months[nextMk] && state.months[nextMk].weeks) {
+    targetWeeks.forEach(tw => {
+      const effCycle = cycleWeek === 6 ? 6 : Math.min(5, Math.max(cycleWeek, tw));
+      const nextSlots = state.months[nextMk].weeks[tw] && state.months[nextMk].weeks[tw][activeDay];
+      if (Array.isArray(nextSlots) && nextSlots.length) {
+        state.months[nextMk].weeks[tw][activeDay] = (m.weeks[tw][activeDay] || baseSlots).map(s => {
+          const p = calcExerciseProgression(s, effCycle);
+          const next = Object.assign({}, s, { done: false });
+          if (p.weight !== "") next.weight = p.weight;
+          if (p.reps !== "") next.reps = p.reps;
+          if (p.minutes) next.minutes = p.minutes;
+          if (p.seconds) next.seconds = p.seconds;
+          return next;
+        });
+      }
+    });
+  }
+
   save();
   render();
   toast(
     cycleWeek === 6
       ? `Descarga aplicada a S4 · ${activeDay} (${updatedCount} ej.)`
-      : `Progresión S${cycleWeek} aplicada a S${targetWeeks[0]} · ${activeDay} (${updatedCount} ej.)`
+      : `Progresión S${cycleWeek} aplicada a S1–S4 · ${activeDay} (${updatedCount} ej.)`
   );
 }
 
@@ -1349,15 +1424,16 @@ function renderCoach(m) {
   foreEl.innerHTML = forecastItems.join("");
 
   const curSlots = (m.weeks[activeWeek] && m.weeks[activeWeek][activeDay]) || [];
+  const tableCycles = [1,2,3,4,6];
   tblEl.innerHTML = curSlots.length ? curSlots.map(s => {
-    const cols = [1,2,3,4,5,6].map(cw => {
+    const cols = tableCycles.map(cw => {
       const p = calcExerciseProgression(s, cw);
       return `<td style="padding:6px;border-bottom:1px solid rgba(15,23,42,0.06);font-size:0.76rem;white-space:nowrap;${cw===cycleWeek?"font-weight:800;color:#0369a1;":""}">${p.label}</td>`;
     }).join("");
     return `<tr><td style="padding:6px;font-weight:700;font-size:0.8rem;">${s.exercise||s.muscle}</td>${cols}</tr>`;
   }).join("") : `<tr><td class="card-sub">Sin ejercicios en S${activeWeek} · ${activeDay}</td></tr>`;
   if (curSlots.length) {
-    tblEl.innerHTML = `<div class="table-scroll"><table><thead><tr><th style="text-align:left;padding:6px;font-size:0.74rem;color:var(--muted);">Ejercicio</th><th style="padding:6px;font-size:0.74rem;">S1</th><th style="padding:6px;font-size:0.74rem;">S2</th><th style="padding:6px;font-size:0.74rem;">S3</th><th style="padding:6px;font-size:0.74rem;">S4</th><th style="padding:6px;font-size:0.74rem;">S5</th><th style="padding:6px;font-size:0.74rem;color:#0369a1;">S6 (Desc.)</th></tr></thead><tbody>${tblEl.innerHTML}</tbody></table></div>`;
+    tblEl.innerHTML = `<div class="table-scroll"><table><thead><tr><th style="text-align:left;padding:6px;font-size:0.74rem;color:var(--muted);">Ejercicio</th><th style="padding:6px;font-size:0.74rem;">S1</th><th style="padding:6px;font-size:0.74rem;">S2</th><th style="padding:6px;font-size:0.74rem;">S3</th><th style="padding:6px;font-size:0.74rem;">S4</th><th style="padding:6px;font-size:0.74rem;color:#0369a1;">Descarga</th></tr></thead><tbody>${tblEl.innerHTML}</tbody></table></div>`;
   }
 }
 
