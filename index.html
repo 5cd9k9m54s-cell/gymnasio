@@ -29,7 +29,7 @@
   }
   *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden;
+    margin: 0; padding: 0; width: 100%; max-width: 100vw; overflow-x: clip;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     color: var(--text); min-height: 100vh;
     background:
@@ -197,17 +197,19 @@
   }
 
 
-  .app-shell { display: flex; min-height: calc(100vh - 58px); width: 100%; position: relative; }
+  .app-shell { display: flex; min-height: calc(100vh - 58px); width: 100%; max-width: 100vw; overflow-x: clip; position: relative; }
   .sidebar {
-    width: 248px; flex-shrink: 0;
-    background: rgba(255, 255, 255, 0.68);
-    backdrop-filter: blur(22px) saturate(160%);
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-    border-right: 1px solid rgba(255, 255, 255, 0.92);
-    box-shadow: 12px 0 32px rgba(15, 23, 42, 0.05), inset -1px 0 0 rgba(255, 255, 255, 0.7);
-    padding: 16px 12px;
-    display: flex; flex-direction: column; gap: 14px;
-    position: sticky; top: 58px; height: calc(100vh - 58px); overflow-y: auto; z-index: 25;
+    width: 268px; flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(26px) saturate(175%);
+    -webkit-backdrop-filter: blur(26px) saturate(175%);
+    border: 1px solid rgba(255, 255, 255, 0.96);
+    border-radius: 26px;
+    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    padding: 16px 13px;
+    margin: 12px 0 12px 12px;
+    display: flex; flex-direction: column; gap: 13px;
+    position: sticky; top: 72px; height: calc(100vh - 86px); overflow-y: auto; z-index: 25;
     transition: transform .26s cubic-bezier(.22,1,.36,1), opacity .22s ease;
   }
   .sb-section-label {
@@ -247,9 +249,12 @@
     .menu-toggle { display: inline-flex; }
     .nav { display: none !important; }
     .sidebar {
-      position: fixed; left: 0; top: 0; height: 100vh; z-index: 40;
-      transform: translateX(-104%); width: 272px;
-      background: rgba(255, 255, 255, 0.84);
+      position: fixed; left: 12px; top: 68px;
+      height: calc(100dvh - 82px); width: min(304px, calc(100vw - 24px));
+      margin: 0; z-index: 40;
+      transform: translateX(calc(-100% - 28px));
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.98);
     }
     .sidebar.open { transform: translateX(0); }
   }
@@ -288,6 +293,10 @@
   .coach-alert.warn { border-left: 4px solid #d97706; }
   .coach-alert.ok { border-left: 4px solid #059669; }
   .coach-alert.info { border-left: 4px solid #0284c7; }
+
+
+  .table-scroll { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .table-scroll table { width: 100%; border-collapse: collapse; min-width: 520px; }
 
 </style>
 </head>
@@ -694,7 +703,7 @@ function chgEx(i,ex){ensureMonth().weeks[activeWeek][activeDay][i].exercise=ex;s
 function updSlot(i,f,v){ensureMonth().weeks[activeWeek][activeDay][i][f]=v;if(f==="done"&&v)playDropSound();save();if(f==="done")render();}
 function stepW(i,dir){const s=ensureMonth().weeks[activeWeek][activeDay][i],cur=Number(s.weight)||0,isDb=(s.exercise||"").toLowerCase().includes("mancuerna");if(isDb){const idx=DB_WEIGHTS.findIndex(w=>w>=cur);s.weight=String(dir>0?DB_WEIGHTS[Math.min(DB_WEIGHTS.length-1,idx===-1?0:(DB_WEIGHTS[idx]===cur?idx+1:idx))]:DB_WEIGHTS[Math.max(0,(idx===-1?DB_WEIGHTS.length-1:idx-1))]);}else s.weight=String(Math.max(0,cur+dir*(cur>=80?5:2.5)));save();render();}
 function renderLibrary(){
-  const muscles=Object.keys(state.exercises),sel=document.getElementById("newExMuscle"),prev=sel.value;
+  const muscles=Object.keys(state.exercises),sel=document.getElementById("newExMuscle");if(!sel)return;const prev=sel.value;
   sel.innerHTML=muscles.map(m=>`<option value="${m}">${m}</option>`).join("");if(prev&&muscles.includes(prev))sel.value=prev;
   document.getElementById("libraryGrid").innerHTML=Object.entries(state.exercises).map(([m,list])=>`<div class="card"><div class="card-head"><h3 class="card-title">${m}</h3><span class="card-sub">${list.length}</span></div>${list.map((ex,idx)=>`<div class="ex-chip"><span>${ex}</span><button class="btn btn-danger" style="padding:4px 8px;min-height:28px;" onclick="delExercise('${m.replace(/'/g,"\\'")}',${idx})">✕</button></div>`).join("")}</div>`).join("");
 }
@@ -877,9 +886,12 @@ function renderCoach(m) {
     return `<tr><td style="padding:6px;font-weight:700;font-size:0.8rem;">${s.exercise||s.muscle}</td>${cols}</tr>`;
   }).join("") : `<tr><td class="card-sub">Sin ejercicios en S${activeWeek} · ${activeDay}</td></tr>`;
   if (curSlots.length) {
-    tblEl.innerHTML = `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;"><thead><tr><th style="text-align:left;padding:6px;font-size:0.74rem;color:var(--muted);">Ejercicio</th><th style="padding:6px;font-size:0.74rem;">S1</th><th style="padding:6px;font-size:0.74rem;">S2</th><th style="padding:6px;font-size:0.74rem;">S3</th><th style="padding:6px;font-size:0.74rem;">S4</th><th style="padding:6px;font-size:0.74rem;">S5</th><th style="padding:6px;font-size:0.74rem;color:#0369a1;">S6 (Desc.)</th></tr></thead><tbody>${tblEl.innerHTML}</tbody></table></div>`;
+    tblEl.innerHTML = `<div class="table-scroll"><table><thead><tr><th style="text-align:left;padding:6px;font-size:0.74rem;color:var(--muted);">Ejercicio</th><th style="padding:6px;font-size:0.74rem;">S1</th><th style="padding:6px;font-size:0.74rem;">S2</th><th style="padding:6px;font-size:0.74rem;">S3</th><th style="padding:6px;font-size:0.74rem;">S4</th><th style="padding:6px;font-size:0.74rem;">S5</th><th style="padding:6px;font-size:0.74rem;color:#0369a1;">S6 (Desc.)</th></tr></thead><tbody>${tblEl.innerHTML}</tbody></table></div>`;
   }
 }
+
+
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSidebar(); });
 
 render();
 </script>
