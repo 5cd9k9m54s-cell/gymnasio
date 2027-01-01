@@ -335,6 +335,92 @@
     text-overflow: ellipsis;
   }
 
+
+  /* Steps interactive slider */
+  .steps-slider-wrap { margin-top: 10px; }
+  .steps-slider {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 12px; border-radius: 999px;
+    background: linear-gradient(90deg, #0284c7, #059669) 0/var(--pct, 0%) 100% no-repeat, rgba(15,23,42,0.09);
+    outline: none; cursor: pointer;
+    box-shadow: inset 2px 2px 5px rgba(15,23,42,0.12);
+  }
+  .steps-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #fff; border: 3px solid #0284c7;
+    box-shadow: 0 3px 10px rgba(2,132,199,0.35);
+    cursor: grab; transition: transform .15s ease;
+  }
+  .steps-slider::-webkit-slider-thumb:active { cursor: grabbing; transform: scale(1.12); }
+  .steps-slider::-moz-range-thumb {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #fff; border: 3px solid #0284c7;
+    box-shadow: 0 3px 10px rgba(2,132,199,0.35); cursor: grab;
+  }
+
+  /* Liquid Battery Diary in Sidebar */
+  .sb-battery-card {
+    background: rgba(255,255,255,0.68);
+    border: 1px solid rgba(255,255,255,0.92);
+    border-radius: 16px;
+    padding: 11px 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .sb-battery-strip {
+    display: flex; gap: 8px; overflow-x: auto;
+    padding-bottom: 4px; scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sb-bat-item {
+    flex: 0 0 54px; scroll-snap-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 7px 4px; border-radius: 14px;
+    background: rgba(255,255,255,0.62); border: 1.5px solid rgba(255,255,255,0.9);
+    cursor: pointer; transition: all .18s ease;
+  }
+  .sb-bat-item.active {
+    background: #fff; border-color: var(--accent);
+    box-shadow: 0 6px 14px rgba(2,132,199,0.18);
+    transform: translateY(-1px);
+  }
+  .bat-shell {
+    position: relative; width: 28px; height: 46px;
+    border-radius: 8px; border: 2px solid #94a3b8;
+    background: rgba(15,23,42,0.05);
+    overflow: hidden;
+  }
+  .bat-cap {
+    width: 12px; height: 4px; border-radius: 3px 3px 0 0;
+    background: #94a3b8; margin: 0 auto -1px;
+  }
+  .sb-bat-item.active .bat-shell { border-color: #0284c7; }
+  .sb-bat-item.active .bat-cap { background: #0284c7; }
+  .sb-bat-item.full .bat-shell { border-color: #059669; }
+  .sb-bat-item.full .bat-cap { background: #059669; }
+  .bat-liquid {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    height: var(--fill, 0%);
+    background: linear-gradient(180deg, #38bdf8, #0284c7 55%, #059669);
+    transition: height .45s cubic-bezier(.22,1,.36,1);
+  }
+  .sb-bat-item.full .bat-liquid {
+    background: linear-gradient(180deg, #34d399, #059669);
+  }
+  .bat-wave {
+    position: absolute; top: -6px; left: -50%; width: 200%; height: 12px;
+    background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.55) 0%, transparent 70%);
+    border-radius: 45%;
+    animation: batWave 3.2s linear infinite;
+  }
+  @keyframes batWave {
+    0% { transform: translateX(0) rotate(0deg); }
+    100% { transform: translateX(12%) rotate(360deg); }
+  }
+  .bat-pct { font-size: 0.65rem; font-weight: 800; color: var(--text-2); }
+  .bat-lbl { font-size: 0.62rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .sb-bat-item.active .bat-lbl { color: #0369a1; }
+
 </style>
 </head>
 <body>
@@ -376,6 +462,14 @@
       <div class="sb-section-label" style="padding:0;margin-bottom:2px;">Mes activo</div>
       <div class="sb-stat-val" id="sbMonthName">Diciembre 2026</div>
       <div class="sb-stat-sub" id="sbMonthProgress">0 / 0 sesiones</div>
+    </div>
+    <div class="sb-battery-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="sb-section-label" style="padding:0;margin:0;">Diario de energía</div>
+        <span class="badge" id="sbBatSummary">0% hoy</span>
+      </div>
+      <div class="sb-battery-strip" id="sbBatteryStrip"></div>
+      <div class="sb-stat-sub" id="sbBatHint">Desliza y toca un día para ver su carga</div>
     </div>
     <div class="sb-prog-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -427,6 +521,12 @@
           <div class="card-head"><h2 class="card-title">Pasos diarios</h2><div style="display:flex;align-items:center;gap:6px;"><span id="stepsGoalBadge"></span><span class="card-sub" id="stepsDateLabel">Día --</span></div></div>
           <div class="steps-row"><div class="steps-big" id="stepsValueDisplay">0</div><div class="card-sub" id="stepsGoalDisplay">/ 8.000 pasos</div></div>
           <div class="progress"><div id="stepsBar" style="width:0%"></div></div>
+          <div class="steps-slider-wrap">
+            <input type="range" class="steps-slider" id="stepsSlider" min="0" max="15000" step="100" value="0" oninput="onStepsSlider(this.value)" />
+            <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:var(--muted);font-weight:700;margin-top:2px;">
+              <span>0</span><span>Desliza para sumar/restar</span><span id="stepsSliderMax">15.000</span>
+            </div>
+          </div>
           <div class="steps-grid">
             <div class="field" style="margin:0;"><label>Pasos</label><input type="number" id="stepsInput" min="0" step="100" oninput="onStepsChange()" /></div>
             <div class="field" style="margin:0;"><label>Objetivo</label><input type="number" id="stepsGoalInput" min="500" step="500" oninput="onGoalChange()" /></div>
@@ -648,7 +748,8 @@ function loadState(){
   try{const s=localStorage.getItem(STORAGE_KEY)||localStorage.getItem("fitness_bento_clean_v3");if(s)return normalize(JSON.parse(s));}catch(e){}
   const init=normalize(PRELOADED);try{localStorage.setItem(STORAGE_KEY,JSON.stringify(init));}catch(e){}return init;
 }
-let state=loadState(),curDate=new Date(2026,11,1),selectedDay=31,activeWeek=1,activeDay="D1",modalDay=null;
+const _today=new Date();
+let state=loadState(),curDate=new Date(_today.getFullYear(),_today.getMonth(),1),selectedDay=_today.getDate(),activeWeek=1,activeDay="D1",modalDay=null;
 function monthKey(d=curDate){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;}
 function ensureMonth(mk=monthKey()){
   if(!state.months[mk]){const weeks={};for(let w=1;w<=4;w++){weeks[w]={};DAYS.forEach(d=>weeks[w][d.id]=[]);}state.months[mk]={weeks,calendar:{},steps:{}};}
@@ -697,7 +798,7 @@ function render(){
   const assignedSessions=Object.values(m.calendar).filter(c=>c&&c.session).length;
   document.getElementById("monthSummary").textContent=`${doneSessions} completadas • ${assignedSessions} asignadas`;
   syncSidebarStats(m,doneSessions,assignedSessions);
-  renderCalendar(m,dim);renderDayWorkout(m);renderSteps(m);renderRoutine(m);renderLibrary();renderProgressionSidebar(m);renderCoach(m);renderGoalMode(m);
+  renderCalendar(m,dim);renderDayWorkout(m);renderSteps(m);renderBatteryDiary(m,dim);renderRoutine(m);renderLibrary();renderProgressionSidebar(m);renderCoach(m);renderGoalMode(m);
 }
 function renderCalendar(m,dim){
   const grid=document.getElementById("calendarGrid");grid.innerHTML="";
@@ -724,16 +825,49 @@ function renderDayWorkout(m){
 }
 function toggleDaySlot(w,dId,idx,checked){const m=ensureMonth();if(m.weeks[w]&&m.weeks[w][dId]&&m.weeks[w][dId][idx]){m.weeks[w][dId][idx].done=checked;if(checked)playDropSound();save();render();}}
 let celebratedGoals = {};
+let lastDisplayedSteps = 0, stepsAnimFrame = null;
+function animateStepsCount(targetVal) {
+  const el = document.getElementById("stepsValueDisplay");
+  if (!el) return;
+  if (stepsAnimFrame) cancelAnimationFrame(stepsAnimFrame);
+  const startVal = lastDisplayedSteps;
+  const diff = targetVal - startVal;
+  if (diff === 0) { el.textContent = targetVal.toLocaleString("es-ES"); return; }
+  const duration = Math.min(480, Math.max(180, Math.abs(diff) * 0.12));
+  const startTime = performance.now();
+  function tick(now) {
+    const t = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const cur = Math.round(startVal + diff * eased);
+    el.textContent = cur.toLocaleString("es-ES");
+    if (t < 1) {
+      stepsAnimFrame = requestAnimationFrame(tick);
+    } else {
+      lastDisplayedSteps = targetVal;
+      el.textContent = targetVal.toLocaleString("es-ES");
+    }
+  }
+  stepsAnimFrame = requestAnimationFrame(tick);
+}
 function renderSteps(m){
   const goal=state.stepGoal||8000,val=Number(m.steps[selectedDay]||0),pct=Math.min(100,Math.round((val/goal)*100));
+  const sliderMax = Math.max(15000, Math.ceil(goal * 1.5 / 1000) * 1000, Math.ceil(val / 1000) * 1000);
   const done=val>=goal && goal>0;
   const key=`${monthKey()}-${selectedDay}`;
   const card=document.getElementById("stepsValueDisplay").closest(".card");
   if(card) card.classList.toggle("steps-card-done", done);
   document.getElementById("stepsDateLabel").textContent=`Día ${selectedDay}`;
-  document.getElementById("stepsValueDisplay").textContent=val.toLocaleString("es-ES");
+  animateStepsCount(val);
   document.getElementById("stepsGoalDisplay").textContent=`/ ${goal.toLocaleString("es-ES")} pasos`;
   document.getElementById("stepsBar").style.width=`${pct}%`;
+  const slider = document.getElementById("stepsSlider");
+  const sliderMaxEl = document.getElementById("stepsSliderMax");
+  if (slider) {
+    slider.max = String(sliderMax);
+    slider.value = String(val);
+    slider.style.setProperty("--pct", `${Math.min(100, Math.round((val / sliderMax) * 100))}%`);
+  }
+  if (sliderMaxEl) sliderMaxEl.textContent = sliderMax.toLocaleString("es-ES");
   document.getElementById("stepsGoalBadge").innerHTML=done?`<span class="goal-badge">✅ 👏 Objetivo cumplido</span>`:"";
   document.getElementById("stepsInput").value=val||"";document.getElementById("stepsGoalInput").value=goal;
   if(done && !celebratedGoals[key]){
@@ -744,9 +878,64 @@ function renderSteps(m){
     delete celebratedGoals[key];
   }
 }
+function onStepsSlider(val){
+  const n = Math.max(0, Number(val) || 0);
+  const m = ensureMonth();
+  m.steps[selectedDay] = n;
+  const slider = document.getElementById("stepsSlider");
+  if (slider) {
+    const mx = Number(slider.max) || 15000;
+    slider.style.setProperty("--pct", `${Math.min(100, Math.round((n / mx) * 100))}%`);
+  }
+  save();
+  renderSteps(m);
+}
 function onStepsChange(){ensureMonth().steps[selectedDay]=Math.max(0,Number(document.getElementById("stepsInput").value||0));save();renderSteps(ensureMonth());}
 function onGoalChange(){state.stepGoal=Math.max(500,Number(document.getElementById("stepsGoalInput").value||8000));save();renderSteps(ensureMonth());}
 function addSteps(n){const m=ensureMonth();m.steps[selectedDay]=(Number(m.steps[selectedDay]||0))+n;save();renderSteps(m);toast(`+${n.toLocaleString("es-ES")} pasos`);}
+
+function renderBatteryDiary(m, dim) {
+  const strip = document.getElementById("sbBatteryStrip");
+  const summary = document.getElementById("sbBatSummary");
+  if (!strip) return;
+
+  const days = Object.keys(m.calendar)
+    .map(Number)
+    .filter(d => d >= 1 && d <= dim && m.calendar[d] && m.calendar[d].session)
+    .sort((a,b) => a - b);
+
+  if (!days.length) {
+    strip.innerHTML = `<div class="card-sub">Sin días de entrenamiento asignados</div>`;
+    if (summary) summary.textContent = "0%";
+    return;
+  }
+
+  let selectedPct = 0;
+  strip.innerHTML = days.map(d => {
+    const info = m.calendar[d];
+    const w = info.week || 1, sId = info.session;
+    const slots = (m.weeks[w] && m.weeks[w][sId]) || [];
+    const done = slots.filter(x => x.done).length;
+    const pct = slots.length ? Math.round((done / slots.length) * 100) : (info.done ? 100 : 0);
+    if (d === selectedDay) selectedPct = pct;
+    const isFull = pct >= 100;
+    const isActive = d === selectedDay;
+    return `<button class="sb-bat-item ${isActive?"active":""} ${isFull?"full":""}" onclick="selectedDay=${d};render();closeSidebar();" title="Día ${d} · ${sId} (S${w})">
+      <div class="bat-lbl">D${d}·${sId}</div>
+      <div>
+        <div class="bat-cap"></div>
+        <div class="bat-shell">
+          <div class="bat-liquid" style="--fill:${pct}%;"><div class="bat-wave"></div></div>
+        </div>
+      </div>
+      <div class="bat-pct">${pct}%</div>
+    </button>`;
+  }).join("");
+
+  if (summary) summary.textContent = `${selectedPct}% hoy`;
+  const activeEl = strip.querySelector(".sb-bat-item.active");
+  if (activeEl) activeEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+}
 function openDayModal(day){modalDay=day;const info=ensureMonth().calendar[day]||{};document.getElementById("modalTitle").textContent=`Día ${day}`;document.getElementById("modalSession").value=info.session||"";document.getElementById("modalWeek").value=info.week||1;document.getElementById("modalDone").checked=Boolean(info.done);document.getElementById("dayModal").style.display="flex";}
 function closeDayModal(){document.getElementById("dayModal").style.display="none";}
 function clearAndShiftDay(){document.getElementById("modalSession").value="";saveDayModal();}
