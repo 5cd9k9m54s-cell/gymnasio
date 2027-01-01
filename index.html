@@ -495,9 +495,13 @@
   <button class="tab" data-tab="objetivo" onclick="switchTab('objetivo')">Objetivo</button>
   <button class="tab" data-tab="config" onclick="switchTab('config')">Configuración</button>
 </div>
-<div class="sb-backdrop" id="sbBackdrop" onclick="closeSidebar()"></div>
+<div class="sb-backdrop" id="sbBackdrop" onclick="closeSidebar()" ontouchstart="closeSidebar()"></div>
 <div class="app-shell">
   <aside class="sidebar" id="glassSidebar">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px 4px;">
+      <span class="sb-section-label" style="margin:0;">Menú</span>
+      <button class="btn" style="padding:4px 9px;min-height:30px;font-size:0.75rem;" onclick="closeSidebar()">✕ Cerrar</button>
+    </div>
     <div>
       <div class="sb-section-label">Navegación</div>
       <div class="sb-nav">
@@ -897,13 +901,31 @@ function toggleSidebar(ev){
   const bd = document.getElementById("sbBackdrop");
   if (!sb || !bd) return;
   const willOpen = !sb.classList.contains("open");
-  sb.classList.toggle("open", willOpen);
-  bd.classList.toggle("open", willOpen);
+  if (willOpen) {
+    sb.classList.add("open");
+    sb.style.transform = "translate3d(0, 0, 0)";
+    sb.style.visibility = "visible";
+    sb.style.pointerEvents = "auto";
+    bd.classList.add("open");
+    bd.style.display = "block";
+  } else {
+    closeSidebar();
+  }
   try { playSoftClick(); } catch (e) {}
 }
 function closeSidebar(){
-  document.getElementById("glassSidebar").classList.remove("open");
-  document.getElementById("sbBackdrop").classList.remove("open");
+  const sb = document.getElementById("glassSidebar");
+  const bd = document.getElementById("sbBackdrop");
+  if (sb) {
+    sb.classList.remove("open");
+    sb.style.transform = "";
+    sb.style.visibility = "";
+    sb.style.pointerEvents = "";
+  }
+  if (bd) {
+    bd.classList.remove("open");
+    bd.style.display = "none";
+  }
 }
 function syncSidebarStats(m, doneSessions, assignedSessions){
   const totalEx = Object.values(state.exercises||{}).reduce((a,b)=>a+(Array.isArray(b)?b.length:0),0);
@@ -920,6 +942,7 @@ function syncSidebarStats(m, doneSessions, assignedSessions){
 }
 function changeMonth(delta){curDate=new Date(curDate.getFullYear(),curDate.getMonth()+delta,1);selectedDay=1;render();}
 function render(){
+  try {
   const m=ensureMonth(),dim=new Date(curDate.getFullYear(),curDate.getMonth()+1,0).getDate();
   if(selectedDay>dim)selectedDay=dim;
   document.getElementById("monthLabel").textContent=curDate.toLocaleDateString("es-ES",{month:"long",year:"numeric"});
@@ -934,6 +957,7 @@ function render(){
     setTimeout(() => toast("🔄 Llevas 5 ciclos de carga: ¡toca semana de descarga!"), 400);
   }
   renderProgressionSidebar(m);renderCoach(m);renderGoalMode(m);syncConfigUI();
+  } catch (err) { console.error(err); }
 }
 function renderCalendar(m,dim){
   const grid=document.getElementById("calendarGrid");grid.innerHTML="";
