@@ -196,11 +196,105 @@
     box-shadow: 0 12px 28px rgba(5, 150, 105, 0.12), inset 0 1px 0 rgba(255,255,255,0.95) !important;
   }
 
+
+  .app-shell { display: flex; min-height: calc(100vh - 58px); width: 100%; position: relative; }
+  .sidebar {
+    width: 248px; flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border-right: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 12px 0 32px rgba(15, 23, 42, 0.05), inset -1px 0 0 rgba(255, 255, 255, 0.7);
+    padding: 16px 12px;
+    display: flex; flex-direction: column; gap: 14px;
+    position: sticky; top: 58px; height: calc(100vh - 58px); overflow-y: auto; z-index: 25;
+    transition: transform .26s cubic-bezier(.22,1,.36,1), opacity .22s ease;
+  }
+  .sb-section-label {
+    font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); padding: 0 8px; margin-bottom: 4px;
+  }
+  .sb-nav { display: flex; flex-direction: column; gap: 6px; }
+  .sb-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; padding: 10px 12px; border-radius: 15px; border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.45); color: var(--text-2);
+    font-weight: 700; font-size: 0.86rem; cursor: pointer; text-align: left;
+    box-shadow: 3px 3px 8px rgba(15,23,42,0.04), -3px -3px 8px rgba(255,255,255,0.85);
+    transition: all .18s ease;
+  }
+  .sb-item:hover { background: rgba(255,255,255,0.82); border-color: rgba(255,255,255,0.95); }
+  .sb-item.active {
+    background: linear-gradient(135deg, rgba(2,132,199,0.16), rgba(5,150,105,0.16));
+    border-color: rgba(2,132,199,0.32); color: #0369a1;
+    box-shadow: inset 2px 2px 6px rgba(15,23,42,0.07), inset -2px -2px 6px rgba(255,255,255,0.9);
+  }
+  .sb-stat {
+    background: rgba(255,255,255,0.62); border: 1px solid rgba(255,255,255,0.9);
+    border-radius: 16px; padding: 11px 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.95);
+  }
+  .sb-stat-val { font-size: 1.15rem; font-weight: 800; color: var(--text); }
+  .sb-stat-sub { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+  .sb-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.28);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 24;
+  }
+  .sb-backdrop.open { display: block; }
+  .menu-toggle { display: none; }
+  .nav.desktop-hidden-nav { display: none; }
+  .main-content { flex: 1; min-width: 0; }
+  @media (max-width: 900px) {
+    .menu-toggle { display: inline-flex; }
+    .nav { display: none !important; }
+    .sidebar {
+      position: fixed; left: 0; top: 0; height: 100vh; z-index: 40;
+      transform: translateX(-104%); width: 272px;
+      background: rgba(255, 255, 255, 0.84);
+    }
+    .sidebar.open { transform: translateX(0); }
+  }
+
+
+  .sb-prog-box {
+    background: rgba(255,255,255,0.68);
+    border: 1px solid rgba(255,255,255,0.92);
+    border-radius: 16px;
+    padding: 11px 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .sb-cycle-pills { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .sb-cyc {
+    padding: 5px 0; border-radius: 9px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.75); color: var(--text-2);
+    font-size: 0.7rem; font-weight: 800; cursor: pointer; text-align: center;
+  }
+  .sb-cyc.deload { background: rgba(2,132,199,0.12); color: #0369a1; border-color: rgba(2,132,199,0.28); }
+  .sb-cyc.active { background: linear-gradient(135deg, #0284c7, #059669); color: #fff; border: none; }
+  .prog-row {
+    background: rgba(255,255,255,0.78); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 12px; margin-bottom: 8px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .prog-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .prog-pill {
+    font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+    background: var(--green-soft); color: var(--green);
+  }
+  .prog-pill.deload { background: var(--accent-soft); color: #0369a1; }
+  .coach-alert {
+    border-radius: 15px; padding: 11px 13px; margin-bottom: 8px;
+    background: rgba(255,255,255,0.82); border: 1px solid var(--border);
+  }
+  .coach-alert.warn { border-left: 4px solid #d97706; }
+  .coach-alert.ok { border-left: 4px solid #059669; }
+  .coach-alert.info { border-left: 4px solid #0284c7; }
+
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
+    <button class="btn menu-toggle" onclick="toggleSidebar()" aria-label="Menú">☰</button>
     <h1>Bento • 4 Días</h1>
     <span class="badge" id="saveBadge">Guardado</span>
   </div>
@@ -216,7 +310,48 @@
   <button class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
   <button class="tab" data-tab="rutina" onclick="switchTab('rutina')">Rutina (S1–S4)</button>
   <button class="tab" data-tab="biblioteca" onclick="switchTab('biblioteca')">Biblioteca</button>
+  <button class="tab" data-tab="coach" onclick="switchTab('coach')">Modo Coach</button>
 </div>
+<div class="sb-backdrop" id="sbBackdrop" onclick="closeSidebar()"></div>
+<div class="app-shell">
+  <aside class="sidebar" id="glassSidebar">
+    <div>
+      <div class="sb-section-label">Navegación</div>
+      <div class="sb-nav">
+        <button class="sb-item active" data-tab="dashboard" onclick="switchTab('dashboard');closeSidebar();"><span>📊 Dashboard</span><span id="sbCalCount" class="card-sub">0</span></button>
+        <button class="sb-item" data-tab="rutina" onclick="switchTab('rutina');closeSidebar();"><span>🏋️ Rutina (S1–S4)</span><span class="card-sub">4 días</span></button>
+        <button class="sb-item" data-tab="biblioteca" onclick="switchTab('biblioteca');closeSidebar();"><span>📚 Biblioteca</span><span id="sbExCount" class="card-sub">0</span></button>
+        <button class="sb-item" data-tab="coach" onclick="switchTab('coach');closeSidebar();"><span>🧠 Modo Coach</span><span id="sbCoachAlerts" class="card-sub">0</span></button>
+      </div>
+    </div>
+    <div class="sb-stat">
+      <div class="sb-section-label" style="padding:0;margin-bottom:2px;">Mes activo</div>
+      <div class="sb-stat-val" id="sbMonthName">Diciembre 2026</div>
+      <div class="sb-stat-sub" id="sbMonthProgress">0 / 0 sesiones</div>
+    </div>
+    <div class="sb-prog-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="sb-section-label" style="padding:0;margin:0;">Progresión 5+1</div>
+        <span class="badge" id="sbCycleBadge">S1 · Carga</span>
+      </div>
+      <div class="sb-cycle-pills" id="sbCyclePills"></div>
+      <div class="sb-stat-sub" id="sbCycleHint">5 sem carga · 1 sem descarga</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-primary" style="flex:1;padding:6px 8px;min-height:32px;font-size:0.74rem;" onclick="applyProgressionToCurrent()">Aplicar a S1–S4</button>
+        <button class="btn" style="padding:6px 8px;min-height:32px;font-size:0.74rem;" onclick="switchTab('coach');closeSidebar();">Coach</button>
+      </div>
+      <div id="sbProgPreview" style="max-height:190px;overflow-y:auto;"></div>
+    </div>
+    <div class="sb-stat">
+      <div class="sb-section-label" style="padding:0;margin-bottom:4px;">Acceso rápido</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <button class="btn" onclick="openDayModal(selectedDay);closeSidebar();">📅 Asignar día <span id="sbSelDay">31</span></button>
+        <button class="btn" onclick="addSteps(1000);">👟 +1.000 pasos</button>
+        <button class="btn" id="sbSoundBtn" onclick="toggleSound();">💧 Sonido: Suave</button>
+      </div>
+    </div>
+  </aside>
+  <main class="main-content">
 <div class="wrap">
   <div class="month-bar">
     <div class="month-nav">
@@ -278,6 +413,32 @@
     </div>
     <div class="lib-grid" id="libraryGrid"></div>
   </section>
+  <section id="tab-coach" class="hidden">
+    <div class="bento">
+      <div class="card span-6">
+        <div class="card-head">
+          <div><h2 class="card-title">Diagnóstico y carencias</h2><div class="card-sub">Balance muscular, volumen y adherencia</div></div>
+          <span class="badge" id="coachStatusBadge">Analizando</span>
+        </div>
+        <div id="coachDiagnostics"></div>
+      </div>
+      <div class="card span-6">
+        <div class="card-head">
+          <div><h2 class="card-title">Previsión de copias lógicas</h2><div class="card-sub">Bloques sugeridos según ciclo 5 carga + 1 descarga</div></div>
+          <button class="btn btn-primary" onclick="applyProgressionToCurrent()">Volcar a rutina</button>
+        </div>
+        <div id="coachForecast"></div>
+      </div>
+      <div class="card span-12">
+        <div class="card-head">
+          <div><h2 class="card-title">Tabla de progresión por ejercicio (S1–S6)</h2><div class="card-sub">Pesos ajustados a tu rack de mancuernas (1–50 kg) y repes objetivo</div></div>
+        </div>
+        <div id="coachProgressionTable"></div>
+      </div>
+    </div>
+  </section>
+</div>
+  </main>
 </div>
 <div class="backdrop" id="dayModal">
   <div class="modal">
@@ -296,53 +457,59 @@ const DAYS = [{id:"D1",label:"Día 1"},{id:"D2",label:"Día 2"},{id:"D3",label:"
 const DB_WEIGHTS = [1,2,3,4,5,6,7,7.5,8,9,10,12.5,15,17.5,20,22.5,25,27.5,30,32.5,35,37.5,40,42.5,45,47.5,50];
 
 let audioCtx = null;
-function playDropSound() {
+function getAudioCtx() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!audioCtx) audioCtx = new Ctx();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playSoftClick() {
+  if (!soundEnabled) return;
   try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    if (!audioCtx) audioCtx = new Ctx();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const now = audioCtx.currentTime;
-
-    const osc1 = audioCtx.createOscillator();
-    const filter1 = audioCtx.createBiquadFilter();
-    const gain1 = audioCtx.createGain();
-    osc1.type = 'sine';
-    osc1.frequency.setValueAtTime(240, now);
-    osc1.frequency.exponentialRampToValueAtTime(590, now + 0.075);
-    filter1.type = 'bandpass';
-    filter1.frequency.setValueAtTime(620, now);
-    filter1.Q.setValueAtTime(3.2, now);
-    gain1.gain.setValueAtTime(0.001, now);
-    gain1.gain.linearRampToValueAtTime(0.22, now + 0.014);
-    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-    osc1.connect(filter1);
-    filter1.connect(gain1);
-    gain1.connect(audioCtx.destination);
-    osc1.start(now);
-    osc1.stop(now + 0.12);
-
-    const osc2 = audioCtx.createOscillator();
-    const filter2 = audioCtx.createBiquadFilter();
-    const gain2 = audioCtx.createGain();
-    osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(460, now + 0.082);
-    osc2.frequency.exponentialRampToValueAtTime(1180, now + 0.165);
-    filter2.type = 'bandpass';
-    filter2.frequency.setValueAtTime(1150, now + 0.082);
-    filter2.Q.setValueAtTime(4.0, now + 0.082);
-    gain2.gain.setValueAtTime(0.0001, now);
-    gain2.gain.setValueAtTime(0.001, now + 0.082);
-    gain2.gain.linearRampToValueAtTime(0.18, now + 0.096);
-    gain2.gain.exponentialRampToValueAtTime(0.0008, now + 0.24);
-    osc2.connect(filter2);
-    filter2.connect(gain2);
-    gain2.connect(audioCtx.destination);
-    osc2.start(now + 0.082);
-    osc2.stop(now + 0.25);
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(920, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.022);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(2200, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.055, now + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+    osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.032);
   } catch (e) {}
 }
-
+function playDropSound() {
+  if (!soundEnabled) return;
+  try {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // Soft tactile micro-click
+    playSoftClick();
+    // Delicate water droplet (short pitch-swept sine + airy bandpass)
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(380, now + 0.015);
+    osc.frequency.exponentialRampToValueAtTime(860, now + 0.095);
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(920, now + 0.015);
+    filter.Q.setValueAtTime(5.5, now + 0.015);
+    gain.gain.setValueAtTime(0.0001, now + 0.015);
+    gain.gain.linearRampToValueAtTime(0.085, now + 0.028);
+    gain.gain.exponentialRampToValueAtTime(0.0004, now + 0.14);
+    osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+    osc.start(now + 0.015); osc.stop(now + 0.15);
+  } catch (e) {}
+}
 function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");clearTimeout(window._t);window._t=setTimeout(()=>el.classList.remove("show"),1800);}
 function normalize(raw){
   const base=JSON.parse(JSON.stringify(PRELOADED||{}));
@@ -367,15 +534,38 @@ function ensureMonth(mk=monthKey()){
   if(!state.months[mk].steps)state.months[mk].steps={};return state.months[mk];
 }
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}const b=document.getElementById("saveBadge");b.textContent="Guardado ✓";playDropSound();setTimeout(()=>b.textContent="Guardado",900);}
-function switchTab(tab){document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));["dashboard","rutina","biblioteca"].forEach(id=>document.getElementById("tab-"+id).classList.toggle("hidden",id!==tab));render();}
+function switchTab(tab){playSoftClick();document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));document.querySelectorAll(".sb-item").forEach(t=>t.classList.toggle("active",t.dataset.tab===tab));["dashboard","rutina","biblioteca","coach"].forEach(id=>document.getElementById("tab-"+id).classList.toggle("hidden",id!==tab));render();}
 let soundEnabled = true;
-const _origPlayDrop = playDropSound;
-playDropSound = function() { if (soundEnabled) _origPlayDrop(); };
 function toggleSound() {
   soundEnabled = !soundEnabled;
   const btn = document.getElementById("soundBtn");
+  const sbBtn = document.getElementById("sbSoundBtn");
   if (btn) btn.textContent = soundEnabled ? "💧 On" : "🔇 Off";
-  toast(soundEnabled ? "Glup activado" : "Sonido silenciado");
+  if (sbBtn) sbBtn.textContent = soundEnabled ? "💧 Sonido: Suave" : "🔇 Silenciado";
+  if (soundEnabled) playDropSound();
+  toast(soundEnabled ? "Gotas suaves activadas" : "Sonido silenciado");
+}
+function toggleSidebar(){
+  playSoftClick();
+  document.getElementById("glassSidebar").classList.toggle("open");
+  document.getElementById("sbBackdrop").classList.toggle("open");
+}
+function closeSidebar(){
+  document.getElementById("glassSidebar").classList.remove("open");
+  document.getElementById("sbBackdrop").classList.remove("open");
+}
+function syncSidebarStats(m, doneSessions, assignedSessions){
+  const totalEx = Object.values(state.exercises||{}).reduce((a,b)=>a+(Array.isArray(b)?b.length:0),0);
+  const elCal = document.getElementById("sbCalCount");
+  const elEx = document.getElementById("sbExCount");
+  const elName = document.getElementById("sbMonthName");
+  const elProg = document.getElementById("sbMonthProgress");
+  const elDay = document.getElementById("sbSelDay");
+  if (elCal) elCal.textContent = String(assignedSessions);
+  if (elEx) elEx.textContent = String(totalEx);
+  if (elName) elName.textContent = curDate.toLocaleDateString("es-ES",{month:"long",year:"numeric"});
+  if (elProg) elProg.textContent = `${doneSessions} / ${assignedSessions} sesiones completadas`;
+  if (elDay) elDay.textContent = String(selectedDay);
 }
 function changeMonth(delta){curDate=new Date(curDate.getFullYear(),curDate.getMonth()+delta,1);selectedDay=1;render();}
 function render(){
@@ -385,7 +575,8 @@ function render(){
   const doneSessions=Object.values(m.calendar).filter(c=>c&&c.session&&c.done).length;
   const assignedSessions=Object.values(m.calendar).filter(c=>c&&c.session).length;
   document.getElementById("monthSummary").textContent=`${doneSessions} completadas • ${assignedSessions} asignadas`;
-  renderCalendar(m,dim);renderDayWorkout(m);renderSteps(m);renderRoutine(m);renderLibrary();
+  syncSidebarStats(m,doneSessions,assignedSessions);
+  renderCalendar(m,dim);renderDayWorkout(m);renderSteps(m);renderRoutine(m);renderLibrary();renderProgressionSidebar(m);renderCoach(m);
 }
 function renderCalendar(m,dim){
   const grid=document.getElementById("calendarGrid");grid.innerHTML="";
@@ -513,6 +704,183 @@ function delExercise(m,idx){if(state.exercises[m].length<=1)return toast("Deja a
 function exportJSON(){const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`bento-${monthKey()}.json`;a.click();toast("Exportado");}
 function importJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{state=normalize(JSON.parse(ev.target.result));save();render();toast("Importado");}catch(_){alert("JSON no válido");}};r.readAsText(f);}
 function resetData(){if(!confirm("¿Restablecer datos base?"))return;localStorage.removeItem(STORAGE_KEY);state=normalize(PRELOADED);save();render();toast("Restablecido");}
+
+let cycleWeek = 1; // 1..5 carga, 6 descarga
+
+function snapDumbbell(kg) {
+  let best = DB_WEIGHTS[0], diff = Math.abs(kg - best);
+  for (const w of DB_WEIGHTS) {
+    const d = Math.abs(kg - w);
+    if (d < diff) { diff = d; best = w; }
+  }
+  return best;
+}
+
+function calcExerciseProgression(slot, targetCycleWeek) {
+  const baseW = Number(slot.weight) || 0;
+  const baseR = Number(slot.reps) || 10;
+  const isDb = (slot.exercise || "").toLowerCase().includes("mancuerna");
+  const isDeload = targetCycleWeek === 6;
+
+  if (slot.minutes) {
+    const baseMin = Number(slot.minutes) || 12;
+    const mins = isDeload ? Math.max(8, Math.round(baseMin * 0.7)) : baseMin + Math.min(8, (targetCycleWeek - 1) * 2);
+    return { isDeload, label: `${mins} min`, weight: "", reps: "", minutes: String(mins), note: isDeload ? "Descarga aeróbica" : "Subida gradual tiempo" };
+  }
+  if (slot.seconds) {
+    const baseSec = Number(slot.seconds) || 30;
+    const sec = isDeload ? Math.max(15, Math.round(baseSec * 0.7)) : baseSec + (targetCycleWeek - 1) * 5;
+    return { isDeload, label: `${sec}s`, weight: "", reps: "", seconds: String(sec), note: isDeload ? "Descarga isométrica" : "+5s por bloque" };
+  }
+
+  if (!baseW) {
+    const reps = isDeload ? Math.max(5, Math.round(baseR * 0.7)) : baseR + Math.min(4, targetCycleWeek - 1);
+    return { isDeload, label: `${reps} reps`, weight: "", reps: String(reps), note: isDeload ? "Descarga por repes" : "Progresión por repes" };
+  }
+
+  if (isDeload) {
+    const rawW = baseW * 0.72;
+    const w = isDb ? snapDumbbell(rawW) : Math.round(rawW / 2.5) * 2.5;
+    const reps = Math.max(6, Math.round(baseR * 0.8));
+    return { isDeload: true, label: `${w} kg × ${reps}`, weight: String(w), reps: String(reps), note: "Semana 6 descarga (-28%)" };
+  }
+
+  const stepInc = baseW >= 80 ? 5 : 2.5;
+  const stepIdx = targetCycleWeek - 1;
+  let reps = baseR + (stepIdx % 2 === 1 ? 1 : 0);
+  let rawW = baseW + Math.floor(stepIdx / 2) * stepInc;
+  if (reps > 15 && !isDb) { reps = 10; rawW += stepInc; }
+  const w = isDb ? snapDumbbell(rawW) : Math.round(rawW / 2.5) * 2.5;
+  const diffKg = +(w - baseW).toFixed(1);
+  const note = diffKg > 0 ? `+${diffKg} kg · ${reps} reps` : `Mantén ${w} kg · sube a ${reps} reps`;
+  return { isDeload: false, label: `${w} kg × ${reps}`, weight: String(w), reps: String(reps), note };
+}
+
+function renderProgressionSidebar(m) {
+  const pillsEl = document.getElementById("sbCyclePills");
+  const badgeEl = document.getElementById("sbCycleBadge");
+  const hintEl = document.getElementById("sbCycleHint");
+  const prevEl = document.getElementById("sbProgPreview");
+  if (!pillsEl) return;
+
+  pillsEl.innerHTML = [1,2,3,4,5,6].map(w => {
+    const isDel = w === 6;
+    return `<button class="sb-cyc ${isDel?"deload":""} ${w===cycleWeek?"active":""}" onclick="cycleWeek=${w};renderProgressionSidebar(ensureMonth());renderCoach(ensureMonth());">${isDel?"D6":"S"+w}</button>`;
+  }).join("");
+
+  const isDel = cycleWeek === 6;
+  if (badgeEl) {
+    badgeEl.textContent = isDel ? "S6 · Descarga" : `S${cycleWeek} · Carga`;
+    badgeEl.className = "badge" + (isDel ? " prog-pill deload" : "");
+  }
+  if (hintEl) hintEl.textContent = isDel ? "Descarga activa: -28% carga / volumen" : `Bloque ${cycleWeek}/5 de carga progresiva`;
+
+  const slots = (m.weeks[activeWeek] && m.weeks[activeWeek][activeDay]) || [];
+  if (!prevEl) return;
+  if (!slots.length) {
+    prevEl.innerHTML = `<div class="card-sub">Sin ejercicios en S${activeWeek} · ${activeDay}</div>`;
+    return;
+  }
+  prevEl.innerHTML = slots.slice(0, 6).map(s => {
+    const p = calcExerciseProgression(s, cycleWeek);
+    return `<div style="display:flex;justify-content:space-between;gap:6px;font-size:0.72rem;padding:4px 0;border-bottom:1px solid rgba(15,23,42,0.06);">
+      <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${s.exercise||s.muscle}</span>
+      <span style="font-weight:800;color:${p.isDeload?"#0369a1":"#047857"};white-space:nowrap;">${p.label}</span>
+    </div>`;
+  }).join("");
+}
+
+function applyProgressionToCurrent() {
+  const m = ensureMonth();
+  const targetWeek = cycleWeek <= 4 ? cycleWeek : 4;
+  const slots = (m.weeks[targetWeek] && m.weeks[targetWeek][activeDay]) || [];
+  if (!slots.length) return toast("No hay ejercicios para actualizar");
+  m.weeks[targetWeek][activeDay] = slots.map(s => {
+    const p = calcExerciseProgression(s, cycleWeek);
+    const next = Object.assign({}, s, { done: false });
+    if (p.weight !== "") next.weight = p.weight;
+    if (p.reps !== "") next.reps = p.reps;
+    if (p.minutes) next.minutes = p.minutes;
+    if (p.seconds) next.seconds = p.seconds;
+    return next;
+  });
+  save();
+  render();
+  toast(cycleWeek === 6 ? `Descarga aplicada a S${targetWeek} · ${activeDay}` : `Progresión S${cycleWeek} aplicada`);
+}
+
+function renderCoach(m) {
+  const diagEl = document.getElementById("coachDiagnostics");
+  const foreEl = document.getElementById("coachForecast");
+  const tblEl = document.getElementById("coachProgressionTable");
+  const badgeEl = document.getElementById("coachStatusBadge");
+  const sbAlerts = document.getElementById("sbCoachAlerts");
+  if (!diagEl) return;
+
+  const counts = {};
+  let totalSlots = 0, doneSlots = 0, missingWeight = 0;
+  for (let w = 1; w <= 4; w++) {
+    DAYS.forEach(d => {
+      const arr = (m.weeks[w] && m.weeks[w][d.id]) || [];
+      arr.forEach(s => {
+        totalSlots++;
+        if (s.done) doneSlots++;
+        counts[s.muscle] = (counts[s.muscle] || 0) + 1;
+        if (!s.weight && !s.minutes && !s.seconds && (s.muscle !== "Espalda" || !(s.exercise||"").toLowerCase().includes("dominada"))) missingWeight++;
+      });
+    });
+  }
+
+  const alerts = [];
+  const pushPullRatio = ((counts["Pecho"]||0) + (counts["Tríceps"]||0)) / Math.max(1, (counts["Espalda"]||0) + (counts["Bíceps"]||0));
+  if (pushPullRatio > 1.25) alerts.push({ type:"warn", title:"Descompensación empuje / tirón", desc:`Ratio ${pushPullRatio.toFixed(2)}: convendría sumar 1–2 series de remo o jalón.` });
+  else alerts.push({ type:"ok", title:"Balance empuje / tirón correcto", desc:`Ratio ${pushPullRatio.toFixed(2)} dentro de rango saludable.` });
+
+  if ((counts["Femoral"]||0) < (counts["Cuádriceps"]||0) * 0.5) {
+    alerts.push({ type:"warn", title:"Posible carencia en femoral/cadena posterior", desc:`Cuádriceps (${counts["Cuádriceps"]||0}) frente a femoral (${counts["Femoral"]||0}).` });
+  }
+  if ((counts["Core"]||0) < 6) {
+    alerts.push({ type:"info", title:"Volumen de core ajustado", desc:`Solo ${counts["Core"]||0} bloques registrados en el mes; valora 2×/semana.` });
+  }
+  if (missingWeight > 0) {
+    alerts.push({ type:"info", title:"Ejercicios sin peso asignado", desc:`${missingWeight} bloques sin kg (revisa dominadas o ejercicios libres).` });
+  }
+
+  const adh = totalSlots ? Math.round((doneSlots / totalSlots) * 100) : 0;
+  if (badgeEl) badgeEl.textContent = `Adherencia ${adh}%`;
+  if (sbAlerts) sbAlerts.textContent = String(alerts.filter(a=>a.type==="warn").length);
+
+  diagEl.innerHTML = alerts.map(a => `<div class="coach-alert ${a.type}"><div style="font-weight:800;font-size:0.86rem;">${a.title}</div><div class="card-sub">${a.desc}</div></div>`).join("");
+
+  // Forecast logical copies across weeks
+  const forecastItems = [1,2,3,4].map(w => {
+    const d1 = (m.weeks[w] && m.weeks[w].D1) || [];
+    const d4 = (m.weeks[w] && m.weeks[w].D4) || [];
+    const nextW = w < 4 ? w + 1 : 1;
+    const isDel = cycleWeek === 6;
+    return `<div class="prog-row">
+      <div class="prog-top">
+        <strong>S${w} · D1 (${d1.length} ej.) → S${nextW}</strong>
+        <span class="prog-pill ${isDel?"deload":""}">${isDel?"Copiar en descarga":"Copiar + progresar"}</span>
+      </div>
+      <div class="card-sub">${isDel?"Reduce cargas ~28% para limpiar fatiga acumulada.":"Conserva estructura y sube repes o +2.5 kg en básicos."}</div>
+    </div>`;
+  });
+  foreEl.innerHTML = forecastItems.join("");
+
+  const curSlots = (m.weeks[activeWeek] && m.weeks[activeWeek][activeDay]) || [];
+  tblEl.innerHTML = curSlots.length ? curSlots.map(s => {
+    const cols = [1,2,3,4,5,6].map(cw => {
+      const p = calcExerciseProgression(s, cw);
+      return `<td style="padding:6px;border-bottom:1px solid rgba(15,23,42,0.06);font-size:0.76rem;white-space:nowrap;${cw===cycleWeek?"font-weight:800;color:#0369a1;":""}">${p.label}</td>`;
+    }).join("");
+    return `<tr><td style="padding:6px;font-weight:700;font-size:0.8rem;">${s.exercise||s.muscle}</td>${cols}</tr>`;
+  }).join("") : `<tr><td class="card-sub">Sin ejercicios en S${activeWeek} · ${activeDay}</td></tr>`;
+  if (curSlots.length) {
+    tblEl.innerHTML = `<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;"><thead><tr><th style="text-align:left;padding:6px;font-size:0.74rem;color:var(--muted);">Ejercicio</th><th style="padding:6px;font-size:0.74rem;">S1</th><th style="padding:6px;font-size:0.74rem;">S2</th><th style="padding:6px;font-size:0.74rem;">S3</th><th style="padding:6px;font-size:0.74rem;">S4</th><th style="padding:6px;font-size:0.74rem;">S5</th><th style="padding:6px;font-size:0.74rem;color:#0369a1;">S6 (Desc.)</th></tr></thead><tbody>${tblEl.innerHTML}</tbody></table></div>`;
+  }
+}
+
 render();
 </script>
 </body>
